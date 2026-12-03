@@ -45,14 +45,14 @@
       },
       "NUnit3TestAdapter": {
         "type": "Direct",
-        "requested": "[6.3.1, )",
-        "resolved": "6.3.1",
-        "contentHash": "Ft72evCCPjWhimwSda+oDDX0aStX/dty2S3clJ+tK5bMtO9u0n+521OJmsOecUmpc1a+xfhS6kUprc+Gve/wcA==",
+        "requested": "[6.4.0, )",
+        "resolved": "6.4.0",
+        "contentHash": "2fCjxdvZcYBffQU4WX7Ln3I3/4Suf7eA5ln07fO6JnC6cNsaUAQiW4cssd0IJU3HTKn27IT6garLXyA33ix1tw==",
         "dependencies": {
           "Microsoft.Extensions.DependencyModel": "8.0.2",
-          "Microsoft.TestPlatform.AdapterUtilities": "18.10.1",
-          "Microsoft.Testing.Extensions.VSTestBridge": "2.4.1",
-          "Microsoft.Testing.Platform.MSBuild": "2.4.1"
+          "Microsoft.TestPlatform.AdapterUtilities": "18.12.0",
+          "Microsoft.Testing.Extensions.VSTestBridge": "2.5.3",
+          "Microsoft.Testing.Platform.MSBuild": "2.5.3"
         }
       },
       "AngleSharp": {
@@ -79,40 +79,41 @@
       },
       "BlazingStory.Abstractions": {
         "type": "Transitive",
-        "resolved": "1.0.0-preview.97",
-        "contentHash": "TJFerd2sjSesRqcF7vTBbu9bCpZKRyQemTKGbApYzrvF6dIbvfXG8BB3qEAmRduf69lqxK4YJqUWQr8+9aYmeQ==",
+        "resolved": "1.0.0-preview.100",
+        "contentHash": "vi96+PbSu+Wz9G/lpK4aUMBGxHtw9VEPd+C6DoLuLyuXml/spvBhrYUHVesmSqh6i1mHVGVKjeVA8WQqCByBsQ==",
         "dependencies": {
           "Microsoft.AspNetCore.Components": "11.0.0"
         }
       },
       "BlazingStory.Addons": {
         "type": "Transitive",
-        "resolved": "1.0.0-preview.97",
-        "contentHash": "P/7pymAx+8dytQXp3vMz0/en78tgevwgLoWBhnjpl3uYQOTO4aaMWXb2yjeSnzYsE1mjqs/U19Z3wErO1mkmWw==",
+        "resolved": "1.0.0-preview.100",
+        "contentHash": "upMkIuMH7WLTlGaJBjvqQ5eCrm1Sdftw7EeKVY/9gW6d1OJPeGKM6JejVuI8cpey/PagpBVxP2VOK9wzHXyWQg==",
         "dependencies": {
           "Microsoft.AspNetCore.Components.Web": "11.0.0"
         }
       },
       "BlazingStory.Addons.BuiltIns": {
         "type": "Transitive",
-        "resolved": "1.0.0-preview.97",
-        "contentHash": "SO9qCR7fE+eR6SYrBHPYs5+47Q3ZZ12SVVhecnJSZlVadG2xGx9DBNYPylshX//fi+i8IcuVAiXJbEIAlp9EvA==",
+        "resolved": "1.0.0-preview.100",
+        "contentHash": "X/2y5cnpkgDKrXuPKoKITuCvO7L/u6T8IWtNrcdppc6qwPl2En7G7SxG6mlM/t4foCfSyYVWa7DgJapHxJI/xQ==",
         "dependencies": {
-          "BlazingStory.Abstractions": "1.0.0-preview.97",
-          "BlazingStory.Addons": "1.0.0-preview.97",
-          "BlazingStory.ToolKit": "1.0.0-preview.97",
+          "BlazingStory.Abstractions": "1.0.0-preview.100",
+          "BlazingStory.Addons": "1.0.0-preview.100",
+          "BlazingStory.ToolKit": "1.0.0-preview.100",
           "Microsoft.AspNetCore.Components.Web": "11.0.0",
           "Toolbelt.Web.CssClassInlineBuilder": "3.1.0.1"
         }
       },
       "BlazingStory.ToolKit": {
         "type": "Transitive",
-        "resolved": "1.0.0-preview.97",
-        "contentHash": "QwtCPES0AIFw2o87VrZSkhW3/DJcbBMPyjpgAMIbn6uus6jCtjmBdxneFBG6Nrl5tMIZz3mkTt9J7NFdpfTmow==",
+        "resolved": "1.0.0-preview.100",
+        "contentHash": "v/dZOSIT0Bfo1GbEFPGggpwXrlavkopkKN3E9sVa7ARozhfIJa/2XCpyspZXghZ2qGYHO5sWV6TKCMyIbua1vw==",
         "dependencies": {
-          "BlazingStory.Abstractions": "1.0.0-preview.97",
+          "BlazingStory.Abstractions": "1.0.0-preview.100",
           "Microsoft.AspNetCore.Components.Web": "11.0.0",
           "Toolbelt.Blazor.HotKeys2": "6.1.0",
+          "Toolbelt.Blazor.Prismizor": "2.0.0",
           "Toolbelt.Web.CssClassInlineBuilder": "3.1.0.1"
         }
       },
@@ -301,49 +302,49 @@
       },
       "Microsoft.Testing.Extensions.Telemetry": {
         "type": "Transitive",
-        "resolved": "2.4.1",
-        "contentHash": "C+bq5ydHrBNCDXjvFtRa1/JcAS2Wq2dpXOnzy/TFYC8qb1dDEgB1XhQayBaYE/5BKviikByHb7mth8P+qJaOJw==",
+        "resolved": "2.5.3",
+        "contentHash": "5BGGnfS4MRiftGjOhq7WAJqwf6NIpR8WbHidSFzxoJLMzLwERLDPsWO56VNeuKdhmwPrSSNrlNIXiRj40AeXTQ==",
         "dependencies": {
           "Microsoft.ApplicationInsights": "2.23.0",
-          "Microsoft.Testing.Platform": "[2.4.1, 3.0.0)"
+          "Microsoft.Testing.Platform": "[2.5.3, 3.0.0)"
         }
       },
       "Microsoft.Testing.Extensions.TrxReport.Abstractions": {
         "type": "Transitive",
-        "resolved": "2.4.1",
-        "contentHash": "tDxLLic2IfeChbyo8oeGZj/eBdFpPe3Dp80hUoIOefSCqqMHbsob+lX1TfFWV75PJCPouxj2zz0zzPHZxiM4nQ==",
+        "resolved": "2.5.3",
+        "contentHash": "Z/7g5CX3v4lk60s+QT52PS8SRiu9zNJ7KkICSAOea6UqIzDeGg6blXZO35LF1HKLwa8nITNKKRwHjEFBDBUD4g==",
         "dependencies": {
-          "Microsoft.Testing.Platform": "[2.4.1, 3.0.0)"
+          "Microsoft.Testing.Platform": "[2.5.3, 3.0.0)"
         }
       },
       "Microsoft.Testing.Extensions.VSTestBridge": {
         "type": "Transitive",
-        "resolved": "2.4.1",
-        "contentHash": "O+fy8t+qse6ZexS7TzuA47Z3Ojw/4x6fIF+xGSwFypgoDAg3+bFmu1vkz8smLla0A+QRopphxfBYJBOPedDPYw==",
+        "resolved": "2.5.3",
+        "contentHash": "4TsUulChUjJP1rlVgLW4VW3y6xvIY8DOFCosTHI03n4qkKibdGS8p+qI26/9n+G+OuOMqkORh52G4FZ9zF+Cyw==",
         "dependencies": {
-          "Microsoft.TestPlatform.ObjectModel": "18.9.0",
-          "Microsoft.Testing.Extensions.Telemetry": "2.4.1",
-          "Microsoft.Testing.Extensions.TrxReport.Abstractions": "2.4.1",
-          "Microsoft.Testing.Platform": "[2.4.1, 3.0.0)"
+          "Microsoft.TestPlatform.ObjectModel": "18.10.2",
+          "Microsoft.Testing.Extensions.Telemetry": "2.5.3",
+          "Microsoft.Testing.Extensions.TrxReport.Abstractions": "2.5.3",
+          "Microsoft.Testing.Platform": "[2.5.3, 3.0.0)"
         }
       },
       "Microsoft.Testing.Platform": {
         "type": "Transitive",
-        "resolved": "2.4.1",
-        "contentHash": "3nW9NyhN1BnHRF994DCOOUQCqVA9pDT+gPpbuhI/xUntZnGnXO4ySovKxFlFuoT/48pnI74LK/DeKVlve1L3VQ=="
+        "resolved": "2.5.3",
+        "contentHash": "JG78yapjF3r3GUj5UWv3m6r4L5hhdusumlhSoO+bkUakMW4kAInn4q3ulnNy1tqNLiwfumFoukdd+NVGbC3A7g=="
       },
       "Microsoft.Testing.Platform.MSBuild": {
         "type": "Transitive",
-        "resolved": "2.4.1",
-        "contentHash": "K4W2hAATe9wA1xt4oEZWmUsnQqnLD5H18NXKsm81xclf9PI4AHieb3DxJpE/2uA6Xl9DtjpLXif7/9Sn8Y2y7w==",
+        "resolved": "2.5.3",
+        "contentHash": "HmA8NReM+qPtk+CaYVT1WF24r0r0Xs1AXYItMZnjHysmv/5wtWvDamrIE8DCr/gCr4ZjptsmuV0ELoWHwY4l9w==",
         "dependencies": {
-          "Microsoft.Testing.Platform": "[2.4.1, 3.0.0)"
+          "Microsoft.Testing.Platform": "[2.5.3, 3.0.0)"
         }
       },
       "Microsoft.TestPlatform.AdapterUtilities": {
         "type": "Transitive",
-        "resolved": "18.10.1",
-        "contentHash": "EDomLQOqzKhMHLWl+WlR2TEIwduApQffQKNsFBVnkjDsiNKwRpbYZPNlYcEa0CqWW+4NL0PongzgroCvaf+4zQ=="
+        "resolved": "18.12.0",
+        "contentHash": "qEMRaM5fkFXp4NOZXAYLfh2uQOB3XUoAE9KnOb0To4DMtnZyYFhkZE5WV4XMiiaHxKnauUdb83qaGC+AE4Lo3w=="
       },
       "Microsoft.TestPlatform.ObjectModel": {
         "type": "Transitive",
@@ -365,6 +366,14 @@
         "dependencies": {
           "Microsoft.AspNetCore.Components": "10.0.0",
           "Microsoft.AspNetCore.Components.Web": "10.0.0"
+        }
+      },
+      "Toolbelt.Blazor.Prismizor": {
+        "type": "Transitive",
+        "resolved": "2.0.0",
+        "contentHash": "6plchy1nSbmxJTFHFdxLResebkuUMaLf9rmSV7RYpriKNdOzul2+3u4OZVE2HWAOC9zVbkve1Z+iKj77WQhdGQ==",
+        "dependencies": {
+          "Microsoft.AspNetCore.Components.Web": "11.0.0"
         }
       },
       "Toolbelt.Blazor.SplitContainer": {
@@ -389,7 +398,7 @@
       "shields.ui.stories": {
         "type": "Project",
         "dependencies": {
-          "BlazingStory": "[1.0.0-preview.97, )",
+          "BlazingStory": "[1.0.0-preview.100, )",
           "Shields.UI": "[1.0.0, )"
         }
       },
@@ -398,14 +407,14 @@
       },
       "BlazingStory": {
         "type": "CentralTransitive",
-        "requested": "[1.0.0-preview.97, )",
-        "resolved": "1.0.0-preview.97",
-        "contentHash": "GAAiTHCvCSDL0wPBiZxMfyQlUZvTX1XBSrWURsgtKzmmTU11N9snvoSl/lkU/hDCQHLwi+pb2iJcMHuwwjQRMA==",
+        "requested": "[1.0.0-preview.100, )",
+        "resolved": "1.0.0-preview.100",
+        "contentHash": "q9KTKTEeVXcduoOKYY8U1MXo3bU7+81TdwtO0LihomPy7SF06XHBkXnFl5SKXpZyeQILvUKqRNKvieblUI9d7w==",
         "dependencies": {
-          "BlazingStory.Abstractions": "1.0.0-preview.97",
-          "BlazingStory.Addons": "1.0.0-preview.97",
-          "BlazingStory.Addons.BuiltIns": "1.0.0-preview.97",
-          "BlazingStory.ToolKit": "1.0.0-preview.97",
+          "BlazingStory.Abstractions": "1.0.0-preview.100",
+          "BlazingStory.Addons": "1.0.0-preview.100",
+          "BlazingStory.Addons.BuiltIns": "1.0.0-preview.100",
+          "BlazingStory.ToolKit": "1.0.0-preview.100",
           "Microsoft.AspNetCore.Components.Web": "11.0.0",
           "Toolbelt.Blazor.HotKeys2": "6.1.0",
           "Toolbelt.Blazor.SplitContainer": "2.1.2",

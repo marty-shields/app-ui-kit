@@ -39,9 +39,9 @@
       },
       "NUnit.Analyzers": {
         "type": "Direct",
-        "requested": "[4.15.0, )",
-        "resolved": "4.15.0",
-        "contentHash": "WbZpZI/gmrmTcb8JnP8poJBD4V6hJs2RRIQAmNxQ763t7RktZ/d6xxuU08XAd4K6SpnF0Bm02ADqL2wZ0CNIQA=="
+        "requested": "[4.16.0, )",
+        "resolved": "4.16.0",
+        "contentHash": "W37h4t13kyjHm6xT3+WeH5jA2jnD+HC/pX0z64LrnR6rkxSqK8L/CscS4GGvlM6Mvsq4XWHhYSriY/qLOGFHFQ=="
       },
       "NUnit3TestAdapter": {
         "type": "Direct",
@@ -79,38 +79,39 @@
       },
       "BlazingStory.Abstractions": {
         "type": "Transitive",
-        "resolved": "1.0.0-preview.103",
-        "contentHash": "eZjIdMiHk+34aOu0VpeGJeEEe8dLprLD1ho6uNkvOGgh4dSb20kUoKidUUS1HZ39wUQ1Q1EDA86x1W7dplJpNQ==",
+        "resolved": "1.0.0-preview.104",
+        "contentHash": "ouDxHoe4qumxC8pQr/mlD+uv6XfPMl+R4Q72FqquELMZLDrulmHlb/xtKofDgnWktnngz2K2xtndaI1PxE9RQw==",
         "dependencies": {
           "Microsoft.AspNetCore.Components": "11.0.0"
         }
       },
       "BlazingStory.Addons": {
         "type": "Transitive",
-        "resolved": "1.0.0-preview.103",
-        "contentHash": "3WpG2KUyhd9itukjmeNS2AtfWUaoox/Sd17gNVwaOiez2t2GltFOL16yWI9sRGuGdg+wd7r9R9uWO5s3mQBqKw==",
+        "resolved": "1.0.0-preview.104",
+        "contentHash": "qIryAPg6gOwgbzp1K6ybghzAkIlWGQQBh2poLGLTsyod1UD5mSxxb6Z124dXbOLxu6gzvbowY8KpTwNmKbU/kQ==",
         "dependencies": {
+          "BlazingStory.Abstractions": "1.0.0-preview.104",
           "Microsoft.AspNetCore.Components.Web": "11.0.0"
         }
       },
       "BlazingStory.Addons.BuiltIns": {
         "type": "Transitive",
-        "resolved": "1.0.0-preview.103",
-        "contentHash": "3Lx7uy5S40BEwhu9Mvu7aHfsuPF3D7ehq1InJyx8O6oiVPTPGu1iKXRcVzjRDQtVHBdo6FulMYum1N7w3Tpz8w==",
+        "resolved": "1.0.0-preview.104",
+        "contentHash": "RY/BBw2szsxZXiwTCHGGdKUKdYNyuETUB6EJIkiMj9NBrdUuawUChg+CzratInhno7LH9luf+upVo9+IcV/A6g==",
         "dependencies": {
-          "BlazingStory.Abstractions": "1.0.0-preview.103",
-          "BlazingStory.Addons": "1.0.0-preview.103",
-          "BlazingStory.ToolKit": "1.0.0-preview.103",
+          "BlazingStory.Abstractions": "1.0.0-preview.104",
+          "BlazingStory.Addons": "1.0.0-preview.104",
+          "BlazingStory.ToolKit": "1.0.0-preview.104",
           "Microsoft.AspNetCore.Components.Web": "11.0.0",
           "Toolbelt.Web.CssClassInlineBuilder": "3.1.0.1"
         }
       },
       "BlazingStory.ToolKit": {
         "type": "Transitive",
-        "resolved": "1.0.0-preview.103",
-        "contentHash": "HDRYQWfUO4K118By0nbTWp1XLrSAydlTEcQOvh4Uf3TyGDMHmPta7G5tIMQXJUB2JFpTH8MBtIHHTKtDrhH02w==",
+        "resolved": "1.0.0-preview.104",
+        "contentHash": "RqsKy8eIfUcAV9w3Lx1Fhv1Rv6voKqO97uFuh4arhSs+ObfIqr/3ufsY4T/CuOSr11UYZg8/M+Hzuid8BizzfA==",
         "dependencies": {
-          "BlazingStory.Abstractions": "1.0.0-preview.103",
+          "BlazingStory.Abstractions": "1.0.0-preview.104",
           "Microsoft.AspNetCore.Components.Web": "11.0.0",
           "Toolbelt.Blazor.HotKeys2": "6.1.0",
           "Toolbelt.Blazor.Prismizor": "2.0.0",
@@ -398,7 +399,7 @@
       "shields.ui.stories": {
         "type": "Project",
         "dependencies": {
-          "BlazingStory": "[1.0.0-preview.103, )",
+          "BlazingStory": "[1.0.0-preview.104, )",
           "Shields.UI": "[1.0.0, )"
         }
       },
@@ -407,14 +408,14 @@
       },
       "BlazingStory": {
         "type": "CentralTransitive",
-        "requested": "[1.0.0-preview.103, )",
-        "resolved": "1.0.0-preview.103",
-        "contentHash": "8LG3R+/h4jNL22cJIU56nIKazFUgPoCRdD6laID4SRq+vxhAPvGt0Yzal9AUDkGOQVhiCVK0MpN+5mmh2A6zrg==",
+        "requested": "[1.0.0-preview.104, )",
+        "resolved": "1.0.0-preview.104",
+        "contentHash": "8xPo+bRBvNGrJNHn1MYHUDzlMNN/Nh5Ws6r3uKraqui0ocmjaWr5mZKHRnm9lcVSSMio6Thheh6YWh3QrmDi2g==",
         "dependencies": {
-          "BlazingStory.Abstractions": "1.0.0-preview.103",
-          "BlazingStory.Addons": "1.0.0-preview.103",
-          "BlazingStory.Addons.BuiltIns": "1.0.0-preview.103",
-          "BlazingStory.ToolKit": "1.0.0-preview.103",
+          "BlazingStory.Abstractions": "1.0.0-preview.104",
+          "BlazingStory.Addons": "1.0.0-preview.104",
+          "BlazingStory.Addons.BuiltIns": "1.0.0-preview.104",
+          "BlazingStory.ToolKit": "1.0.0-preview.104",
           "Microsoft.AspNetCore.Components.Web": "11.0.0",
           "Toolbelt.Blazor.HotKeys2": "6.1.0",
           "Toolbelt.Blazor.SplitContainer": "2.1.2",

@@ -4,16 +4,16 @@
     "net11.0": {
       "BlazingStory": {
         "type": "Direct",
-        "requested": "[1.0.0-preview.104, )",
-        "resolved": "1.0.0-preview.104",
-        "contentHash": "8xPo+bRBvNGrJNHn1MYHUDzlMNN/Nh5Ws6r3uKraqui0ocmjaWr5mZKHRnm9lcVSSMio6Thheh6YWh3QrmDi2g==",
+        "requested": "[1.0.0-preview.106, )",
+        "resolved": "1.0.0-preview.106",
+        "contentHash": "Nznl/adHZhPIpJ60PW/8JhP31QGS5LOpjoPwzvEEJDAmsa7nopMoOZfYIQEWyUryr7PW47wAoX/C0BI0V1GzQA==",
         "dependencies": {
-          "BlazingStory.Abstractions": "1.0.0-preview.104",
-          "BlazingStory.Addons": "1.0.0-preview.104",
-          "BlazingStory.Addons.BuiltIns": "1.0.0-preview.104",
-          "BlazingStory.ToolKit": "1.0.0-preview.104",
+          "BlazingStory.Abstractions": "1.0.0-preview.106",
+          "BlazingStory.Addons": "1.0.0-preview.106",
+          "BlazingStory.Addons.BuiltIns": "1.0.0-preview.106",
+          "BlazingStory.ToolKit": "1.0.0-preview.106",
           "Microsoft.AspNetCore.Components.Web": "11.0.0",
-          "Toolbelt.Blazor.HotKeys2": "6.1.0",
+          "Toolbelt.Blazor.HotKeys2": "6.3.0",
           "Toolbelt.Blazor.SplitContainer": "2.1.2",
           "Toolbelt.Web.CssClassInlineBuilder": "3.1.0.1"
         }
@@ -59,41 +59,41 @@
       },
       "BlazingStory.Abstractions": {
         "type": "Transitive",
-        "resolved": "1.0.0-preview.104",
-        "contentHash": "ouDxHoe4qumxC8pQr/mlD+uv6XfPMl+R4Q72FqquELMZLDrulmHlb/xtKofDgnWktnngz2K2xtndaI1PxE9RQw==",
+        "resolved": "1.0.0-preview.106",
+        "contentHash": "2ku7g3zwsbZ18XIIkmgdj+TYLl8Yt7fwrDbO0KhcMgRI408FBeQkjiuEoAYW0N0Qm3Fl+gGZpzIomqp42Cegew==",
         "dependencies": {
           "Microsoft.AspNetCore.Components": "11.0.0"
         }
       },
       "BlazingStory.Addons": {
         "type": "Transitive",
-        "resolved": "1.0.0-preview.104",
-        "contentHash": "qIryAPg6gOwgbzp1K6ybghzAkIlWGQQBh2poLGLTsyod1UD5mSxxb6Z124dXbOLxu6gzvbowY8KpTwNmKbU/kQ==",
+        "resolved": "1.0.0-preview.106",
+        "contentHash": "Etzw7oVhGghM0CiGPiQufMJxbvJL3iA/T4Lo8Uvf+q8VGIXPr1jls8bZsHa2f0jeQnFrQFCfcjyhMHSvfsCMHg==",
         "dependencies": {
-          "BlazingStory.Abstractions": "1.0.0-preview.104",
+          "BlazingStory.Abstractions": "1.0.0-preview.106",
           "Microsoft.AspNetCore.Components.Web": "11.0.0"
         }
       },
       "BlazingStory.Addons.BuiltIns": {
         "type": "Transitive",
-        "resolved": "1.0.0-preview.104",
-        "contentHash": "RY/BBw2szsxZXiwTCHGGdKUKdYNyuETUB6EJIkiMj9NBrdUuawUChg+CzratInhno7LH9luf+upVo9+IcV/A6g==",
+        "resolved": "1.0.0-preview.106",
+        "contentHash": "y0wsgorOXij0/sSK8o2ViVPTP73xzuqXIUepBAgCMShacVwavDv5yI5kd6G11JRQNtwEZwZyyA17q/psfiD0lw==",
         "dependencies": {
-          "BlazingStory.Abstractions": "1.0.0-preview.104",
-          "BlazingStory.Addons": "1.0.0-preview.104",
-          "BlazingStory.ToolKit": "1.0.0-preview.104",
+          "BlazingStory.Abstractions": "1.0.0-preview.106",
+          "BlazingStory.Addons": "1.0.0-preview.106",
+          "BlazingStory.ToolKit": "1.0.0-preview.106",
           "Microsoft.AspNetCore.Components.Web": "11.0.0",
           "Toolbelt.Web.CssClassInlineBuilder": "3.1.0.1"
         }
       },
       "BlazingStory.ToolKit": {
         "type": "Transitive",
-        "resolved": "1.0.0-preview.104",
-        "contentHash": "RqsKy8eIfUcAV9w3Lx1Fhv1Rv6voKqO97uFuh4arhSs+ObfIqr/3ufsY4T/CuOSr11UYZg8/M+Hzuid8BizzfA==",
+        "resolved": "1.0.0-preview.106",
+        "contentHash": "fno5Xl7uwN0e4/NytFLAl7+FtWgihjT1ALn/kbuV/bcDAWL+TbZr7htsxilqaZK1qCiyRHh5/8G+whJa40orbg==",
         "dependencies": {
-          "BlazingStory.Abstractions": "1.0.0-preview.104",
+          "BlazingStory.Abstractions": "1.0.0-preview.106",
           "Microsoft.AspNetCore.Components.Web": "11.0.0",
-          "Toolbelt.Blazor.HotKeys2": "6.1.0",
+          "Toolbelt.Blazor.HotKeys2": "6.3.0",
           "Toolbelt.Blazor.Prismizor": "2.0.0",
           "Toolbelt.Web.CssClassInlineBuilder": "3.1.0.1"
         }
@@ -245,11 +245,11 @@
       },
       "Toolbelt.Blazor.HotKeys2": {
         "type": "Transitive",
-        "resolved": "6.1.0",
-        "contentHash": "5JW76vN3MTl/edNIFzD6u3JkoZt8cuqLKAv7GVZX1NUxFDFtO0epvBOF5EK5WukJrbrJpach9tJRLW+dmYCodA==",
+        "resolved": "6.3.0",
+        "contentHash": "EORyuwz1Jh0heaUpA1pN35fFnBot/ot4G5sV1dl8yNHe7MeESh/OV7/hCouOXTaY25C8kidcQ+T4abGV0CL8Ew==",
         "dependencies": {
-          "Microsoft.AspNetCore.Components": "10.0.0",
-          "Microsoft.AspNetCore.Components.Web": "10.0.0"
+          "Microsoft.AspNetCore.Components": "11.0.0",
+          "Microsoft.AspNetCore.Components.Web": "11.0.0"
         }
       },
       "Toolbelt.Blazor.Prismizor": {
@@ -282,7 +282,7 @@
       "shields.ui.stories": {
         "type": "Project",
         "dependencies": {
-          "BlazingStory": "[1.0.0-preview.104, )",
+          "BlazingStory": "[1.0.0-preview.106, )",
           "Shields.UI": "[1.0.0, )"
         }
       },

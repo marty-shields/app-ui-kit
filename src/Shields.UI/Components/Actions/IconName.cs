@@ -42,7 +42,7 @@ public enum IconName
     /// <summary>Calendar page (<c>calendar_today</c>).</summary>
     Calendar,
 
-    /// <summary>Calendar page with today's square marked (<c>today</c>).</summary>
+    /// <summary>Calendar page with today's date marked (<c>today</c>).</summary>
     Today,
 
     /// <summary>Barcode in scanner corners (<c>barcode_scanner</c>).</summary>

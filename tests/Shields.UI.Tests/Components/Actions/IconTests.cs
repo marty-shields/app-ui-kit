@@ -86,6 +86,49 @@ public class IconTests : ComponentTestBase
         });
     }
 
+    private static readonly IconName[] NewPlaybackIcons =
+    [
+        IconName.Play, IconName.Pause, IconName.SkipPrevious, IconName.SkipNext, IconName.Radio,
+    ];
+
+    [Test]
+    public void New_playback_values_have_paths()
+    {
+        foreach (var name in NewPlaybackIcons)
+        {
+            var d = Context.Render<Icon>(p => p.Add(x => x.Name, name)).Find("path").GetAttribute("d");
+
+            Assert.That(d, Is.Not.Empty.And.StartWith("M").Or.StartWith("m"));
+        }
+    }
+
+    [Test]
+    public void Renders_new_icons_at_both_sizes()
+    {
+        foreach (var name in NewPlaybackIcons)
+        {
+            foreach (var size in Enum.GetValues<IconSize>())
+            {
+                var cut = Context.Render<Icon>(p => p.Add(x => x.Name, name).Add(x => x.Size, size));
+
+                Assert.Multiple(() =>
+                {
+                    Assert.That(cut.Find("path").GetAttribute("d"), Is.Not.Empty);
+                    Assert.That(cut.Find("svg").ClassList.Contains("small"), Is.EqualTo(size == IconSize.Small));
+                });
+            }
+        }
+    }
+
+    [Test]
+    public void Paths_are_unique()
+    {
+        var paths = Enum.GetValues<IconName>()
+            .Select(name => Context.Render<Icon>(p => p.Add(x => x.Name, name)).Find("path").GetAttribute("d"));
+
+        Assert.That(paths, Is.Unique);
+    }
+
     // Every IconName either app used before the kit; Workout Log's Add is the kit's Plus.
     private static readonly string[] AppNames =
     [

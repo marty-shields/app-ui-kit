@@ -65,4 +65,19 @@ public enum IconName
 
     /// <summary>Three bars of different heights (<c>bar_chart</c>).</summary>
     BarChart,
+
+    /// <summary>Play triangle (<c>play_arrow</c>).</summary>
+    Play,
+
+    /// <summary>Two pause bars (<c>pause</c>).</summary>
+    Pause,
+
+    /// <summary>Bar with a back-pointing triangle (<c>skip_previous</c>).</summary>
+    SkipPrevious,
+
+    /// <summary>Bar with a forward-pointing triangle (<c>skip_next</c>).</summary>
+    SkipNext,
+
+    /// <summary>Radio with an antenna (<c>radio</c>).</summary>
+    Radio,
 }

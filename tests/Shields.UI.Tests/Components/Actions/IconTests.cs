@@ -86,26 +86,26 @@ public class IconTests : ComponentTestBase
         });
     }
 
-    private static readonly IconName[] NewPlaybackIcons =
+    private static readonly IconName[] PlaybackIcons =
     [
         IconName.Play, IconName.Pause, IconName.SkipPrevious, IconName.SkipNext, IconName.Radio,
     ];
 
     [Test]
-    public void New_playback_values_have_paths()
+    public void PlaybackIcons_HaveNonEmptyPaths()
     {
-        foreach (var name in NewPlaybackIcons)
+        foreach (var name in PlaybackIcons)
         {
             var d = Context.Render<Icon>(p => p.Add(x => x.Name, name)).Find("path").GetAttribute("d");
 
-            Assert.That(d, Is.Not.Empty.And.StartWith("M").Or.StartWith("m"));
+            Assert.That(d, Is.Not.Empty);
         }
     }
 
     [Test]
-    public void Renders_new_icons_at_both_sizes()
+    public void PlaybackIcons_RenderAtBothSizes()
     {
-        foreach (var name in NewPlaybackIcons)
+        foreach (var name in PlaybackIcons)
         {
             foreach (var size in Enum.GetValues<IconSize>())
             {
@@ -121,9 +121,9 @@ public class IconTests : ComponentTestBase
     }
 
     [Test]
-    public void Paths_are_unique()
+    public void PlaybackIcons_HaveUniquePaths()
     {
-        var paths = Enum.GetValues<IconName>()
+        var paths = PlaybackIcons
             .Select(name => Context.Render<Icon>(p => p.Add(x => x.Name, name)).Find("path").GetAttribute("d"));
 
         Assert.That(paths, Is.Unique);

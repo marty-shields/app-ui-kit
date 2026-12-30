@@ -42,7 +42,7 @@ public enum IconName
     /// <summary>Calendar page (<c>calendar_today</c>).</summary>
     Calendar,
 
-    /// <summary>Calendar page with today's square marked (<c>today</c>).</summary>
+    /// <summary>Calendar page with today's date marked (<c>today</c>).</summary>
     Today,
 
     /// <summary>Barcode in scanner corners (<c>barcode_scanner</c>).</summary>
@@ -65,4 +65,19 @@ public enum IconName
 
     /// <summary>Three bars of different heights (<c>bar_chart</c>).</summary>
     BarChart,
+
+    /// <summary>Play triangle (<c>play_arrow</c>).</summary>
+    Play,
+
+    /// <summary>Two pause bars (<c>pause</c>).</summary>
+    Pause,
+
+    /// <summary>Bar with a back-pointing triangle (<c>skip_previous</c>).</summary>
+    SkipPrevious,
+
+    /// <summary>Bar with a forward-pointing triangle (<c>skip_next</c>).</summary>
+    SkipNext,
+
+    /// <summary>Radio with an antenna (<c>radio</c>).</summary>
+    Radio,
 }

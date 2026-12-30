@@ -86,6 +86,49 @@ public class IconTests : ComponentTestBase
         });
     }
 
+    private static readonly IconName[] PlaybackIcons =
+    [
+        IconName.Play, IconName.Pause, IconName.SkipPrevious, IconName.SkipNext, IconName.Radio,
+    ];
+
+    [Test]
+    public void PlaybackIcons_HaveNonEmptyPaths()
+    {
+        foreach (var name in PlaybackIcons)
+        {
+            var d = Context.Render<Icon>(p => p.Add(x => x.Name, name)).Find("path").GetAttribute("d");
+
+            Assert.That(d, Is.Not.Empty);
+        }
+    }
+
+    [Test]
+    public void PlaybackIcons_RenderAtBothSizes()
+    {
+        foreach (var name in PlaybackIcons)
+        {
+            foreach (var size in Enum.GetValues<IconSize>())
+            {
+                var cut = Context.Render<Icon>(p => p.Add(x => x.Name, name).Add(x => x.Size, size));
+
+                Assert.Multiple(() =>
+                {
+                    Assert.That(cut.Find("path").GetAttribute("d"), Is.Not.Empty);
+                    Assert.That(cut.Find("svg").ClassList.Contains("small"), Is.EqualTo(size == IconSize.Small));
+                });
+            }
+        }
+    }
+
+    [Test]
+    public void PlaybackIcons_HaveUniquePaths()
+    {
+        var paths = PlaybackIcons
+            .Select(name => Context.Render<Icon>(p => p.Add(x => x.Name, name)).Find("path").GetAttribute("d"));
+
+        Assert.That(paths, Is.Unique);
+    }
+
     // Every IconName either app used before the kit; Workout Log's Add is the kit's Plus.
     private static readonly string[] AppNames =
     [

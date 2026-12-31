@@ -80,4 +80,7 @@ public enum IconName
 
     /// <summary>Radio with an antenna (<c>radio</c>).</summary>
     Radio,
+
+    /// <summary>Concentric broadcast arcs over a dot (<c>podcasts</c>).</summary>
+    Podcast,
 }

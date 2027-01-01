@@ -113,8 +113,8 @@
 
     <Story Name="Swipe actions">
         <Description>
-            <p>Peek-and-tap: swipe a row left to reveal its action chips, then tap a chip to run it; the row slides back on its own. Opening another row closes this one, and while a row is open its chevron and trailing content hide behind the opaque row body. Drag a row in the preview to open it.</p>
-            <p>Known limitation: the gesture is swipe-only; there is no TalkBack or keyboard fallback yet.</p>
+            <p>Peek-and-tap: swipe a row left to reveal its action chips at its right edge, inside the row; the row's texts give way to the chips, truncating to fit. Then tap a chip to run it; the strip hides again on its own. Opening another row closes this one, and while a row is open its chevron, aside and trailing content hide. Drag a row in the preview to open it.</p>
+            <p>An open row survives content re-renders, such as a download percent ticking; it closes only when its actions change or go away. Known limitation: the gesture is swipe-only; there is no TalkBack or keyboard fallback yet.</p>
         </Description>
         <Template>
             <div class="stack">
@@ -123,6 +123,29 @@
                 </ListRow>
                 <ListRow Text="Episode 41 · Static on the dial" Detail="Recorded Fri 16 Oct · 44 min" OnClick="() => { }" SwipeActions="TwoEpisodeActions" />
                 <ListRow Text="Episode 40 · Night shift" Detail="Recorded Sun 11 Oct · 51 min" SwipeActions="RemoveOnly" Divider="false" />
+            </div>
+        </Template>
+    </Story>
+
+    <Story Name="Swipe actions survive a re-render">
+        <Description>
+            <p>Open a row, then press the button: the row re-renders with new text, as a download percent does while it ticks, and the open row stays open. It closes only when its action set changes or SwipeActions goes away.</p>
+        </Description>
+        <Template>
+            <div class="themed stack" data-theme="light">
+                <ListRow Text="Episode 42 · The quiet hour" Detail="@($"Downloading · {percent}%")" OnClick="() => { }" SwipeActions="DownloadingActions" />
+                <AppButton OnClick="Tick">Tick the download</AppButton>
+            </div>
+        </Template>
+    </Story>
+
+    <Story Name="Swipe actions, single-line row">
+        <Description>
+            <p>A row with no detail line: while open the row grows to the chip column plus a little room, so the circle and its label sit with breathing space above and below.</p>
+        </Description>
+        <Template>
+            <div class="themed stack" data-theme="light">
+                <ListRow Text="Episode 42 · The quiet hour" OnClick="() => { }" SwipeActions="EpisodeActions" Divider="false" />
             </div>
         </Template>
     </Story>
@@ -152,6 +175,17 @@
 </Stories>
 
 @code {
+    private int percent;
+
+    private void Tick() => percent += 5;
+
+    // A fresh array on every render, so the row's open state must compare actions, not instances.
+    private ListRowAction[] DownloadingActions =>
+    [
+        new(IconName.Close, "Cancel", ListRowActionTone.Secondary) { OnClick = EventCallback.Factory.Create(this, () => { }) },
+        new(IconName.Delete, "Remove", ListRowActionTone.Danger) { OnClick = EventCallback.Factory.Create(this, () => { }) },
+    ];
+
     private ListRowAction[] EpisodeActions =>
     [
         new(IconName.Download, "Download", ListRowActionTone.Primary) { OnClick = EventCallback.Factory.Create(this, () => { }) },

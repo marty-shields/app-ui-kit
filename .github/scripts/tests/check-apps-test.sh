@@ -115,6 +115,28 @@ PACKAGE=CalorieTracker.UI.Stories FAIL="" run "an app that builds the kit from i
 | Workout Log | build and test | passed | |"
 check "kit from package: no test run for that app" "0" "$(grep -c '^test .*CalorieTracker' "$work/calls")"
 
+# The new form: <kit> then one <name>:<folder>:<prefix> per app, any number of them.
+mkdir -p "$work/dr"
+: > "$work/calls"
+: > "$work/summary"
+out=$(DOTNET="$work/dotnet" CALLS="$work/calls" GITHUB_STEP_SUMMARY="$work/summary" \
+  bash "$script" "$work/kit" \
+    "Calorie Tracker:$work/ct:CalorieTracker" \
+    "Workout Log:$work/wl:WorkoutLog" \
+    "DAB Radio:$work/dr:DabRadio" 2>&1)
+check "new form: exit" "0" "$?"
+check "new form: summary rows" \
+"| Calorie Tracker | build and test | passed | |
+| Workout Log | build and test | passed | |
+| DAB Radio | build and test | passed | |" \
+"$(grep -E '^\| (Calorie|Workout|DAB)' "$work/summary")"
+check "new form: builds and tests DabRadio's UI, stories and tests" "4" "$(grep -c DabRadio "$work/calls")"
+
+: > "$work/calls"
+out=$(DOTNET="$work/dotnet" bash "$script" "$work/kit" "Calorie Tracker:$work/ct:CalorieTracker" "plain" 2>&1)
+check "an app spec without two colons fails" "2" "$?"
+check "an app spec without two colons: no app checked" "0" "$(wc -c < "$work/calls")"
+
 rm -rf "$work/wl"
 FAIL="" run "a missing checkout fails that app" 1 \
 "::error title=Workout Log checkout failed::$work/wl does not exist" \

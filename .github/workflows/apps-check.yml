@@ -1,4 +1,4 @@
-# Builds both apps' UI, stories library and UI tests against this PR's kit source and runs the UI tests (issue #17), so a
+# Builds each app's UI, stories library and UI tests against this PR's kit source and runs the UI tests (issue #17), so a
 # change that breaks an app shows up before it is released. Each app is checked out at main. A failure names the app and
 # its first error, in an annotation and in the run summary. A PR labelled semver:major is expected to break the apps: the
 # check still runs and reports, as warnings, and passes. A PR that changes only docs (docs/** and *.md) passes without
@@ -58,13 +58,21 @@ jobs:
           path: workout-log-app
           persist-credentials: false
 
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.docs.outputs.only != 'true'
+        with:
+          repository: marty-shields/dab-radio
+          ref: main
+          path: dab-radio
+          persist-credentials: false
+
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         if: steps.docs.outputs.only != 'true'
         with:
           global-json-file: app-ui-kit/global.json
 
       # The labels are read from the environment, never written into the script.
-      - name: Build and test both apps against the kit
+      - name: Build and test the apps against the kit
         if: steps.docs.outputs.only != 'true'
         env:
           LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
@@ -73,4 +81,7 @@ jobs:
           if jq -e 'index("semver:major")' <<<"$LABELS" >/dev/null; then
             mode=(--advisory)
           fi
-          app-ui-kit/.github/scripts/check-apps.sh "${mode[@]}" app-ui-kit calorie-tracker-app workout-log-app
+          app-ui-kit/.github/scripts/check-apps.sh "${mode[@]}" app-ui-kit \
+            "Calorie Tracker:calorie-tracker-app:CalorieTracker" \
+            "Workout Log:workout-log-app:WorkoutLog" \
+            "DAB Radio:dab-radio:DabRadio"

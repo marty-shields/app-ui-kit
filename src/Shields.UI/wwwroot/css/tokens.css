@@ -183,9 +183,15 @@
     /* RangeCalendar: the round that holds a day's number, and the dot that marks a day with items. */
     --calendar-day-size: 2.25rem;
     --calendar-dot-size: 0.25rem;
-    /* ListRow swipe: the width of one action chip's column, revealed at half of it, and the row's slide time when it opens or closes. */
+    /* ListRow swipe: the width of one action chip's column, revealed at half of it, and the reveal time when the row opens or closes.
+       The circle inside the chip, a little smaller than the compact touch target so the open row keeps room above and
+       below it. The open reveal width, which ListRow sets inline to one chip column per action, and the progressive
+       width the pan script drives while it opens or closes the row, both closed by default. */
     --list-row-swipe-column: 84px;
+    --list-row-swipe-chip: 32px;
     --list-row-swipe-duration: 200ms;
+    --list-row-swipe-reveal: 0px;
+    --list-row-swipe-progress: 0px;
 }
 
 /* Forces a theme on an element and its children. */

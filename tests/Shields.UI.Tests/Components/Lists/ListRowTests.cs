@@ -420,16 +420,17 @@ public class ListRowTests : ComponentTestBase
     }
 
     [Test]
-    public async Task open_hides_chevron_and_trailing()
+    public async Task open_hides_chevron_trailing_and_aside()
     {
         SwipeModule();
         var cut = Context.Render<ListRow>(p => p
             .Add(x => x.Text, "Ep 116")
+            .Add(x => x.Aside, "Strength")
             .Add(x => x.Trailing, "<i>x</i>")
             .Add(x => x.OnClick, () => { })
             .Add(x => x.SwipeActions, DownloadOnly));
 
-        Assert.That(cut.FindAll(".trailing"), Has.Count.EqualTo(1));
+        Assert.That(cut.FindAll(".trailing, .aside"), Has.Count.EqualTo(2));
 
         await cut.InvokeAsync(() => cut.Instance.SetOpenAsync(true));
 
@@ -438,6 +439,7 @@ public class ListRowTests : ComponentTestBase
             Assert.That(cut.Find(".swipeable").ClassList, Does.Contain("open"));
             Assert.That(cut.FindAll(".chevron"), Is.Empty);
             Assert.That(cut.FindAll(".trailing"), Is.Empty);
+            Assert.That(cut.FindAll(".aside"), Is.Empty);
         });
     }
 
@@ -486,7 +488,46 @@ public class ListRowTests : ComponentTestBase
     }
 
     [Test]
-    public async Task a_re_render_closes_the_open_row()
+    public async Task a_plain_content_re_render_keeps_the_open_row()
+    {
+        SwipeModule();
+        var cut = Context.Render<ListRow>(p => p
+            .Add(x => x.Text, "Ep 116")
+            .Add(x => x.Detail, "Downloading · 5%")
+            .Add(x => x.SwipeActions, DownloadOnly));
+        await cut.InvokeAsync(() => cut.Instance.SetOpenAsync(true));
+
+        // A fresh list instance with the same actions and a ticked download percent: the open row must survive.
+        cut.Render(p => p
+            .Add(x => x.Text, "Ep 116")
+            .Add(x => x.Detail, "Downloading · 42%")
+            .Add(x => x.SwipeActions, [new ListRowAction(IconName.Download, "Download", ListRowActionTone.Primary)]));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(cut.Find(".swipeable").ClassList, Does.Contain("open"));
+            Assert.That(cut.Find(".detail").TextContent, Is.EqualTo("Downloading · 42%"));
+        });
+    }
+
+    [Test]
+    public async Task fresh_callback_identities_keep_the_open_row()
+    {
+        SwipeModule();
+        var cut = Context.Render<ListRow>(p => p
+            .Add(x => x.Text, "Ep 116")
+            .Add(x => x.SwipeActions, [new ListRowAction(IconName.Download, "Download", ListRowActionTone.Primary) { OnClick = EventCallback.Factory.Create(this, () => { }) }]));
+        await cut.InvokeAsync(() => cut.Instance.SetOpenAsync(true));
+
+        cut.Render(p => p
+            .Add(x => x.Text, "Ep 116")
+            .Add(x => x.SwipeActions, [new ListRowAction(IconName.Download, "Download", ListRowActionTone.Primary) { OnClick = EventCallback.Factory.Create(this, () => { }) }]));
+
+        Assert.That(cut.Find(".swipeable").ClassList, Does.Contain("open"));
+    }
+
+    [Test]
+    public async Task a_changed_action_set_closes_the_open_row()
     {
         SwipeModule();
         var cut = Context.Render<ListRow>(p => p
@@ -496,9 +537,29 @@ public class ListRowTests : ComponentTestBase
 
         cut.Render(p => p
             .Add(x => x.Text, "Ep 116")
-            .Add(x => x.SwipeActions, DownloadOnly));
+            .Add(x => x.SwipeActions, [new ListRowAction(IconName.Delete, "Remove", ListRowActionTone.Danger)]));
 
-        Assert.That(cut.Find(".swipeable").ClassList, Does.Not.Contain("open"));
+        Assert.Multiple(() =>
+        {
+            Assert.That(cut.Find(".swipeable").ClassList, Does.Not.Contain("open"));
+            Assert.That(cut.FindAll(".act .label").Select(l => l.TextContent), Is.EqualTo(new[] { "Remove" }));
+        });
+    }
+
+    [Test]
+    public async Task removing_the_actions_closes_the_open_row()
+    {
+        SwipeModule();
+        var cut = Context.Render<ListRow>(p => p
+            .Add(x => x.Text, "Ep 116")
+            .Add(x => x.SwipeActions, DownloadOnly));
+        await cut.InvokeAsync(() => cut.Instance.SetOpenAsync(true));
+
+        cut.Render(p => p
+            .Add(x => x.Text, "Ep 116")
+            .Add(x => x.SwipeActions, null));
+
+        Assert.That(cut.FindAll(".swipeable, [data-listrow], .actions"), Is.Empty);
     }
 
     [Test]
@@ -558,11 +619,11 @@ public class ListRowTests : ComponentTestBase
     }
 
     [Test]
-    public void Css_reduced_motion_drops_the_slide_transition()
+    public void Css_reduced_motion_drops_the_reveal_transitions()
     {
         var css = RepoFiles.Read("src", "Shields.UI", "Components", "Lists", "ListRow.razor.css");
 
-        Assert.That(css, Does.Contain("@media (prefers-reduced-motion: reduce) {\n    .swipeable > .row {\n        transition: none;"));
+        Assert.That(css, Does.Contain("@media (prefers-reduced-motion: reduce) {\n    .swipeable > .row,\n    .swipeable > .actions {\n        transition: none;"));
     }
 
     [Test]
@@ -571,6 +632,60 @@ public class ListRowTests : ComponentTestBase
         var css = RepoFiles.Read("src", "Shields.UI", "Components", "Lists", "ListRow.razor.css");
 
         Assert.That(css, Does.Contain(".open > .row,\n.dragging > .row {\n    background-color: var(--color-bg);"));
+    }
+
+    [Test]
+    public void Css_open_state_reveals_the_strip_inside_the_row_without_moving_the_row()
+    {
+        var css = RepoFiles.Read("src", "Shields.UI", "Components", "Lists", "ListRow.razor.css");
+        var openRow = System.Text.RegularExpressions.Regex.Match(css, @"(?m)^\.open > \.row\s*\{(?<body>[^}]*)\}").Groups["body"].Value;
+        var openActions = System.Text.RegularExpressions.Regex.Match(css, @"(?m)^\.open > \.actions\s*\{(?<body>[^}]*)\}").Groups["body"].Value;
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(openRow, Does.Contain("padding-right: var(--list-row-swipe-reveal);"));
+            Assert.That(openRow, Does.Not.Contain("transform"));
+            Assert.That(openActions, Does.Contain("width: var(--list-row-swipe-reveal);"));
+            Assert.That(openActions, Does.Contain("visibility: visible;"));
+        });
+    }
+
+    [Test]
+    public void Css_open_texts_truncate_to_one_line_so_the_row_stays_compact()
+    {
+        var css = RepoFiles.Read("src", "Shields.UI", "Components", "Lists", "ListRow.razor.css");
+
+        Assert.That(css, Does.Contain(".open .text,\n.dragging .text,\n.open .detail,\n.dragging .detail {\n    overflow: hidden;\n    white-space: nowrap;\n    text-overflow: ellipsis;"));
+    }
+
+    [Test]
+    public void Css_the_chip_circle_shrinks_while_the_tap_target_and_row_room_stay()
+    {
+        var css = RepoFiles.Read("src", "Shields.UI", "Components", "Lists", "ListRow.razor.css");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(Rule(css, ".chip"), Does.Contain("width: var(--list-row-swipe-chip);"));
+            Assert.That(Rule(css, ".chip"), Does.Contain("height: var(--list-row-swipe-chip);"));
+            Assert.That(Rule(css, ".act"), Does.Contain("min-height: var(--touch-target);"));
+            Assert.That(Rule(css, ".open > .row"), Does.Contain("min-height: calc(var(--list-row-swipe-chip) + var(--space-1) + var(--font-size-xs) * var(--line-height) + var(--space-2));"));
+        });
+    }
+
+    [Test]
+    public void swipe_actions_set_the_reveal_width_to_their_count()
+    {
+        SwipeModule();
+        var cut = Context.Render<ListRow>(p => p
+            .Add(x => x.Text, "Ep 116")
+            .Add(x => x.SwipeActions, new ListRowAction[]
+            {
+                new(IconName.Download, "Download", ListRowActionTone.Primary),
+                new(IconName.Close, "Cancel", ListRowActionTone.Secondary),
+                new(IconName.Delete, "Remove", ListRowActionTone.Danger),
+            }));
+
+        Assert.That(cut.Find(".swipeable").GetAttribute("style"), Does.Contain("calc(var(--list-row-swipe-column) * 3)"));
     }
 
     [Test]

@@ -1,0 +1,32 @@
+@attribute [Stories("Components/Inputs/SeekBar")]
+
+<Stories TComponent="SeekBar" Layout="typeof(ThemeLayout)">
+
+    <Story Name="Mid-episode">
+        <Template>
+            <SeekBar Value="@mid" Max="@episode" AriaLabel="Episode position" TestId="example-seekbar" />
+        </Template>
+    </Story>
+
+    <Story Name="Dragging">
+        <Template>
+            <SeekBar Value="@dragging" Max="@episode" OnSeek="Seek" AriaLabel="Episode position" TestId="example-seekbar-drag" />
+        </Template>
+    </Story>
+
+    <Story Name="Long total">
+        <Template>
+            <SeekBar Value="@longPosition" Max="@episode" AriaLabel="Episode position" TestId="example-seekbar-long" />
+        </Template>
+    </Story>
+
+</Stories>
+
+@code {
+    private readonly TimeSpan episode = new(1, 52, 0);
+    private TimeSpan mid = new(0, 24, 38);
+    private TimeSpan dragging = new(0, 24, 38);
+    private TimeSpan longPosition = new(1, 5, 30);
+
+    private void Seek(TimeSpan value) => dragging = value;
+}

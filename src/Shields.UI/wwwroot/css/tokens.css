@@ -192,6 +192,9 @@
     --list-row-swipe-duration: 200ms;
     --list-row-swipe-reveal: 0px;
     --list-row-swipe-progress: 0px;
+    /* SeekBar: the rail's height and the knob's diameter, which grows to 1.5 times on hover, focus and drag. */
+    --seek-bar-height: 0.375rem;
+    --seek-bar-knob: 0.875rem;
 }
 
 /* Forces a theme on an element and its children. */

@@ -8,7 +8,7 @@ public static class KitNames
     {
         "AppButton", "AppErrorBoundary", "AppScreen", "BackHandler", "Banner", "BarList", "BottomNav", "Card", "ChartLegend", "ChangeIndicator", "ChoiceSheet", "CollapsibleNote", "ConfirmDialog", "CountBars",
         "DateRangeField", "DateStrip", "DayStrip", "Divider", "DurationField", "EmptyState", "EntryGridRow", "ErrorView", "FieldInput", "FilterChips", "HostBridges", "Icon", "IconButton", "InlineAlert", "LineChart", "ListRow", "LoadFailed",
-        "MonthCalendar", "NoteField", "NumberField", "PeriodStepper", "ProgressRing", "RadioGroup", "RangeCalendar", "SearchField", "SectionHeader", "SegmentedControl", "SelectField", "Sheet", "SheetAction", "Snackbar", "Spinner", "StackedBar", "StartupGate",
+        "MonthCalendar", "NoteField", "NumberField", "PeriodStepper", "ProgressRing", "RadioGroup", "RangeCalendar", "SearchField", "SectionHeader", "SeekBar", "SegmentedControl", "SelectField", "Sheet", "SheetAction", "Snackbar", "Spinner", "StackedBar", "StartupGate",
         "StartupView", "StatTile", "SuccessBadge", "TextField", "TrendBarChart", "Typography", "ValueField",
     };
 

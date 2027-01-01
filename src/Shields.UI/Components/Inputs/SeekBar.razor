@@ -1,0 +1,213 @@
+@using System.Globalization
+@using Microsoft.JSInterop
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+
+<div class="seek" data-testid="@TestId">
+    <div class="track @(preview is null ? null : "dragging")" role="slider" tabindex="0"
+         aria-label="@AriaLabel" aria-valuemin="0" aria-valuemax="@Seconds(Total)" aria-valuenow="@Seconds(Position)" aria-valuetext="@Format(Position)"
+         data-testid="@Id("track")" @ref="track"
+         @onpointerdown="OnPointerDownAsync" @onpointermove="OnPointerMove" @onpointerup="OnPointerUpAsync" @onpointercancel="OnPointerCancel"
+         @onkeydown="OnKeyDown">
+        <div class="rail" style="--seek: @Share" aria-hidden="true">
+            <span class="fill"></span>
+            <span class="knob">
+                @if (preview is { } bubble)
+                {
+                    <span class="bubble" data-testid="@Id("bubble")">@Format(bubble)</span>
+                }
+            </span>
+        </div>
+    </div>
+    <div class="times" aria-hidden="true">
+        <span class="elapsed" data-testid="@Id("elapsed")">@Format(Shown)</span>
+        <span class="total" data-testid="@Id("total")">@Format(Total)</span>
+    </div>
+</div>
+
+@code {
+    private const string ModulePath = "./_content/Shields.UI/Components/Inputs/SeekBar.razor.js";
+
+    /// <summary>The position in the episode. Shown clamped to <see cref="Max"/>: below zero reads empty, above it reads full.</summary>
+    [Parameter, EditorRequired]
+    public TimeSpan Value { get; set; }
+
+    /// <summary>The end of the episode: the total label, the far end of the track and the End key's jump. Zero or less means no episode: the bar shows empty and does not seek.</summary>
+    [Parameter, EditorRequired]
+    public TimeSpan Max { get; set; }
+
+    /// <summary>Raised when the user seeks: once on release after a tap or a drag, with the final position, and on each keyboard move.</summary>
+    [Parameter]
+    public EventCallback<TimeSpan> OnSeek { get; set; }
+
+    /// <summary>How far ← and → move the position. Ten seconds by default.</summary>
+    [Parameter]
+    public TimeSpan Step { get; set; } = TimeSpan.FromSeconds(10);
+
+    /// <summary>The slider's accessible name, such as "Episode position".</summary>
+    [Parameter]
+    public string? AriaLabel { get; set; }
+
+    /// <summary>Value of the data-testid attribute, and the prefix of <c>{TestId}-track</c>, <c>-bubble</c>, <c>-elapsed</c> and <c>-total</c>. None are rendered when unset.</summary>
+    [Parameter]
+    public string? TestId { get; set; }
+
+    private ElementReference track;
+    private IJSObjectReference? module;
+    private TimeSpan? preview;
+    private long dragPointer = -1;
+    private (double X, double Width)? box;
+
+    /// <summary>The position clamped for display: empty below zero, full above <see cref="Max"/>.</summary>
+    private TimeSpan Shown => Total <= TimeSpan.Zero ? TimeSpan.Zero : ClampToEpisode(Value);
+
+    private TimeSpan Total => Max < TimeSpan.Zero ? TimeSpan.Zero : Max;
+
+    private TimeSpan ClampToEpisode(TimeSpan value) => value < TimeSpan.Zero ? TimeSpan.Zero : value > Total ? Total : value;
+
+    /// <summary>The position the bar shows: the drag's preview while a drag runs, else <see cref="Shown"/>.</summary>
+    private TimeSpan Position => preview ?? Shown;
+
+    /// <summary>Share of the track that is filled, 0 to 1; the markup sets it on the rail.</summary>
+    private string Share => Total <= TimeSpan.Zero ? "0"
+        : Math.Clamp(Position.TotalSeconds / Total.TotalSeconds, 0, 1).ToString("0.####", CultureInfo.InvariantCulture);
+
+    /// <summary>The time as h:mm:ss, with the hour part dropped under one hour.</summary>
+    private static string Format(TimeSpan value) => value.TotalHours >= 1
+        ? $"{(int)value.TotalHours}:{value.Minutes:D2}:{value.Seconds:D2}"
+        : $"{value.Minutes}:{value.Seconds:D2}";
+
+    private static string Seconds(TimeSpan value) => ((long)Math.Round(value.TotalSeconds)).ToString(CultureInfo.InvariantCulture);
+
+    private string? Id(string part) => TestId is null ? null : $"{TestId}-{part}";
+
+    private async Task OnPointerDownAsync(PointerEventArgs e)
+    {
+        if (Total <= TimeSpan.Zero || dragPointer >= 0)
+        {
+            return;
+        }
+
+        try
+        {
+            module ??= await JS.InvokeAsync<IJSObjectReference>("import", ModulePath);
+            var geometry = await module.InvokeAsync<double[]>("begin", track, e.PointerId);
+            if (geometry.Length != 2)
+            {
+                return;
+            }
+
+            box = (geometry[0], geometry[1]);
+        }
+        catch (JSException)
+        {
+            // The script is gone with the page, or never loaded: the bar keeps showing its value and does not seek.
+            box = null;
+            return;
+        }
+
+        dragPointer = e.PointerId;
+        preview = PositionAt(e.ClientX);
+    }
+
+    private Task OnPointerMove(PointerEventArgs e)
+    {
+        if (e.PointerId == dragPointer && box is not null)
+        {
+            preview = PositionAt(e.ClientX);
+        }
+
+        return Task.CompletedTask;
+    }
+
+    private async Task OnPointerUpAsync(PointerEventArgs e)
+    {
+        if (e.PointerId != dragPointer)
+        {
+            return;
+        }
+
+        var target = PositionAt(e.ClientX);
+        EndDrag();
+        await OnSeek.InvokeAsync(target);
+    }
+
+    private void OnPointerCancel(PointerEventArgs e)
+    {
+        if (e.PointerId == dragPointer)
+        {
+            EndDrag();
+        }
+    }
+
+    private void EndDrag()
+    {
+        dragPointer = -1;
+        preview = null;
+        box = null;
+    }
+
+    /// <summary>The time a clientX over the track stands for, clamped to the episode and rounded to whole seconds.</summary>
+    private TimeSpan PositionAt(double clientX)
+    {
+        if (box is not { } b || b.Width <= 0)
+        {
+            return Shown;
+        }
+
+        var share = Math.Clamp((clientX - b.X) / b.Width, 0, 1);
+        return TimeSpan.FromSeconds(Math.Round(share * Total.TotalSeconds));
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        try
+        {
+            module ??= await JS.InvokeAsync<IJSObjectReference>("import", ModulePath);
+            await module.InvokeVoidAsync("listen", track);
+        }
+        catch (JSException)
+        {
+            // The script is gone with the page, or never loaded: the keys still raise OnSeek, but the page may scroll under them.
+        }
+    }
+
+    private Task OnKeyDown(KeyboardEventArgs e)
+    {
+        if (Total <= TimeSpan.Zero)
+        {
+            return Task.CompletedTask;
+        }
+
+        TimeSpan? next = e.Key switch
+        {
+            "ArrowRight" => Shown + Step,
+            "ArrowLeft" => Shown - Step,
+            "Home" => TimeSpan.Zero,
+            "End" => Total,
+            _ => null,
+        };
+
+        return next is null ? Task.CompletedTask : OnSeek.InvokeAsync(ClampToEpisode(next.Value));
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (module is not null)
+        {
+            try
+            {
+                await module.DisposeAsync();
+            }
+            catch (JSDisconnectedException)
+            {
+                // The page is gone, and the module with it.
+            }
+        }
+    }
+}

@@ -66,7 +66,7 @@ public class KitTokensTests
             Assert.That(DesignTokens.Value("--stacked-bar-swatch-size"), Is.EqualTo("0.5rem"));
             Assert.That(DesignTokens.Value("--stacked-bar-font-size"), Is.EqualTo("0.8125rem"));
             Assert.That(DesignTokens.Value("--color-chart-band"), Is.EqualTo("light-dark(#3f7fa6, #7fb8de)"));
-            Assert.That(DesignTokens.Value("--snackbar-gap-bottom"), Is.EqualTo("var(--space-2)"));
+            Assert.That(DesignTokens.Value("--snackbar-gap-bottom"), Is.EqualTo("var(--space-4)"));
             Assert.That(DesignTokens.Value("--snackbar-gap-inline"), Is.EqualTo("var(--space-4)"));
             Assert.That(DesignTokens.Value("--opacity-thin"), Is.EqualTo("0.55"));
             Assert.That(DesignTokens.Value("--chart-dash"), Is.EqualTo("var(--chart-dash-on) var(--chart-dash-off)"));

@@ -3,13 +3,19 @@
 const entries = new WeakMap();
 
 // A horizontal pan ends in a click the browser fires after pointerup; swallow it so the row's own tap handler
-// (close) does not run straight after the gesture that opened or moved it.
-const swallowClick = (row) => {
+// (close) does not run straight after the gesture that opened or moved it. The removal stays in state so a
+// pointercancel or a detach takes the listener down even when no click ever fires.
+const swallowClick = (row, state) => {
+    const remove = () => {
+        state.clickSwallow = null;
+        row.removeEventListener("click", click, true);
+    };
     const click = (event) => {
         event.preventDefault();
         event.stopPropagation();
-        row.removeEventListener("click", click, true);
+        remove();
     };
+    state.clickSwallow = remove;
     row.addEventListener("click", click, true);
 };
 
@@ -32,11 +38,11 @@ const closeSiblings = (host) => {
 export function attach(host, row, actions, dotNet) {
     detach(host);
 
-    const state = { pointerId: null, startX: 0, startY: 0, dx: 0, dragging: false };
+    const state = { pointerId: null, startX: 0, startY: 0, dx: 0, dragging: false, clickSwallow: null };
     const isOpen = () => host.classList.contains("open");
     const width = () => actions.offsetWidth;
     const column = () => {
-        const value = parseFloat(getComputedStyle(actions).getPropertyValue("--listrow-swipe-column"));
+        const value = parseFloat(getComputedStyle(actions).getPropertyValue("--list-row-swipe-column"));
         return Number.isFinite(value) ? value : width();
     };
     const resting = () => (isOpen() ? -width() : 0);
@@ -78,7 +84,7 @@ export function attach(host, row, actions, dotNet) {
 
             state.dragging = true;
             host.classList.add("dragging");
-            swallowClick(row);
+            swallowClick(row, state);
         }
 
         state.dx = dx;
@@ -118,6 +124,7 @@ export function attach(host, row, actions, dotNet) {
         }
 
         state.pointerId = null;
+        state.clickSwallow?.();
         if (!state.dragging) {
             return;
         }
@@ -126,7 +133,7 @@ export function attach(host, row, actions, dotNet) {
         settle();
     };
 
-    entries.set(host, { row, dotNet, down, move, up, cancel });
+    entries.set(host, { row, state, dotNet, down, move, up, cancel });
     row.addEventListener("pointerdown", down);
     row.addEventListener("pointermove", move);
     row.addEventListener("pointerup", up);
@@ -140,6 +147,7 @@ export function detach(host) {
     }
 
     entries.delete(host);
+    entry.state.clickSwallow?.();
     entry.row.removeEventListener("pointerdown", entry.down);
     entry.row.removeEventListener("pointermove", entry.move);
     entry.row.removeEventListener("pointerup", entry.up);

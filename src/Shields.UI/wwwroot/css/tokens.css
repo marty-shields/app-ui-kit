@@ -184,8 +184,8 @@
     --calendar-day-size: 2.25rem;
     --calendar-dot-size: 0.25rem;
     /* ListRow swipe: the width of one action chip's column, revealed at half of it, and the row's slide time when it opens or closes. */
-    --listrow-swipe-column: 84px;
-    --listrow-swipe-duration: 200ms;
+    --list-row-swipe-column: 84px;
+    --list-row-swipe-duration: 200ms;
 }
 
 /* Forces a theme on an element and its children. */

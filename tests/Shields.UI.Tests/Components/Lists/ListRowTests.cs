@@ -564,4 +564,69 @@ public class ListRowTests : ComponentTestBase
 
         Assert.That(css, Does.Contain("@media (prefers-reduced-motion: reduce) {\n    .swipeable > .row {\n        transition: none;"));
     }
+
+    [Test]
+    public void Css_open_and_dragging_rows_get_an_opaque_background_so_the_chips_do_not_show_through()
+    {
+        var css = RepoFiles.Read("src", "Shields.UI", "Components", "Lists", "ListRow.razor.css");
+
+        Assert.That(css, Does.Contain(".open > .row,\n.dragging > .row {\n    background-color: var(--color-bg);"));
+    }
+
+    [Test]
+    public void empty_actions_render_like_null_and_attach_nothing()
+    {
+        var module = SwipeModule();
+        var cut = Context.Render<ListRow>(p => p
+            .Add(x => x.Text, "Ep 116")
+            .Add(x => x.OnClick, () => { })
+            .Add(x => x.SwipeActions, []));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(cut.FindAll(".swipeable, [data-listrow], .actions"), Is.Empty);
+            Assert.That(cut.Find("button.row").ClassList, Is.EquivalentTo(new[] { "row", "clickable" }));
+            Assert.That(module.Invocations, Is.Empty);
+        });
+    }
+
+    [Test]
+    public void swipe_actions_set_after_the_first_render_attach_the_gesture()
+    {
+        var module = SwipeModule();
+        var cut = Context.Render<ListRow>(p => p
+            .Add(x => x.Text, "Ep 116")
+            .Add(x => x.OnClick, () => { }));
+        Assert.That(module.Invocations, Is.Empty);
+
+        cut.Render(p => p
+            .Add(x => x.Text, "Ep 116")
+            .Add(x => x.OnClick, () => { })
+            .Add(x => x.SwipeActions, DownloadOnly));
+
+        var attach = module.Invocations["attach"].Single();
+        Assert.Multiple(() =>
+        {
+            attach.Arguments[0].ShouldBeElementReferenceTo(cut.Find(".swipeable"));
+            attach.Arguments[1].ShouldBeElementReferenceTo(cut.Find("button.row"));
+            attach.Arguments[2].ShouldBeElementReferenceTo(cut.Find(".actions"));
+        });
+    }
+
+    [Test]
+    public void swipe_actions_removed_again_detach_the_gesture()
+    {
+        var module = SwipeModule();
+        var cut = Context.Render<ListRow>(p => p
+            .Add(x => x.Text, "Ep 116")
+            .Add(x => x.SwipeActions, DownloadOnly));
+
+        cut.Render(p => p
+            .Add(x => x.Text, "Ep 116")
+            .Add(x => x.SwipeActions, null));
+
+        // The swipeable element is gone by the time detach runs, so the argument stays a call-count check.
+        Assert.That(module.Invocations["detach"], Has.Count.EqualTo(1));
+        Assert.That(cut.FindAll(".swipeable, [data-listrow], .actions"), Is.Empty);
+    }
 }

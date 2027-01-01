@@ -147,7 +147,7 @@
     position: relative;
     z-index: 1;
     touch-action: pan-y;
-    transition: transform var(--listrow-swipe-duration) ease-out;
+    transition: transform var(--list-row-swipe-duration) ease-out;
 }
 
 /* No transition while a pan drives the transform, so the row follows the pointer. */
@@ -180,7 +180,7 @@
     align-items: center;
     justify-content: center;
     gap: var(--space-1);
-    width: var(--listrow-swipe-column);
+    width: var(--list-row-swipe-column);
     min-height: var(--touch-target);
     padding: 0 var(--space-2);
     border: none;

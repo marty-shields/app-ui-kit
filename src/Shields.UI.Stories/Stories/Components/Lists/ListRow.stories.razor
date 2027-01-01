@@ -111,4 +111,62 @@
         </Template>
     </Story>
 
+    <Story Name="Swipe actions">
+        <Description>
+            <p>Peek-and-tap: swipe a row left to reveal its action chips, then tap a chip to run it; the row slides back on its own. Opening another row closes this one, and while a row is open its chevron and trailing content hide behind the opaque row body. Drag a row in the preview to open it.</p>
+            <p>Known limitation: the gesture is swipe-only; there is no TalkBack or keyboard fallback yet.</p>
+        </Description>
+        <Template>
+            <div class="stack">
+                <ListRow Text="Episode 42 · The quiet hour" Detail="Recorded Tue 20 Oct · 58 min" Aside="58 min" OnClick="() => { }" SwipeActions="EpisodeActions">
+                    <Trailing><Icon Name="IconName.Check" Tone="IconTone.Success" /></Trailing>
+                </ListRow>
+                <ListRow Text="Episode 41 · Static on the dial" Detail="Recorded Fri 16 Oct · 44 min" OnClick="() => { }" SwipeActions="TwoEpisodeActions" />
+                <ListRow Text="Episode 40 · Night shift" Detail="Recorded Sun 11 Oct · 51 min" SwipeActions="RemoveOnly" Divider="false" />
+            </div>
+        </Template>
+    </Story>
+
+    <Story Name="Swipe actions, light">
+        <Template>
+            <div class="themed stack" data-theme="light">
+                <ListRow Text="Episode 42 · The quiet hour" Detail="Recorded Tue 20 Oct · 58 min" Aside="58 min" OnClick="() => { }" SwipeActions="EpisodeActions">
+                    <Trailing><Icon Name="IconName.Check" Tone="IconTone.Success" /></Trailing>
+                </ListRow>
+                <ListRow Text="Episode 41 · Static on the dial" Detail="Recorded Fri 16 Oct · 44 min" SwipeActions="RemoveOnly" Divider="false" />
+            </div>
+        </Template>
+    </Story>
+
+    <Story Name="Swipe actions, dark">
+        <Template>
+            <div class="themed stack" data-theme="dark">
+                <ListRow Text="Episode 42 · The quiet hour" Detail="Recorded Tue 20 Oct · 58 min" Aside="58 min" OnClick="() => { }" SwipeActions="EpisodeActions">
+                    <Trailing><Icon Name="IconName.Check" Tone="IconTone.Success" /></Trailing>
+                </ListRow>
+                <ListRow Text="Episode 41 · Static on the dial" Detail="Recorded Fri 16 Oct · 44 min" SwipeActions="RemoveOnly" Divider="false" />
+            </div>
+        </Template>
+    </Story>
+
 </Stories>
+
+@code {
+    private ListRowAction[] EpisodeActions =>
+    [
+        new(IconName.Download, "Download", ListRowActionTone.Primary) { OnClick = EventCallback.Factory.Create(this, () => { }) },
+        new(IconName.Close, "Cancel", ListRowActionTone.Secondary) { OnClick = EventCallback.Factory.Create(this, () => { }) },
+        new(IconName.Delete, "Remove", ListRowActionTone.Danger) { OnClick = EventCallback.Factory.Create(this, () => { }) },
+    ];
+
+    private ListRowAction[] TwoEpisodeActions =>
+    [
+        new(IconName.Download, "Download", ListRowActionTone.Primary) { OnClick = EventCallback.Factory.Create(this, () => { }) },
+        new(IconName.Delete, "Remove", ListRowActionTone.Danger) { OnClick = EventCallback.Factory.Create(this, () => { }) },
+    ];
+
+    private ListRowAction[] RemoveOnly =>
+    [
+        new(IconName.Delete, "Remove", ListRowActionTone.Danger) { OnClick = EventCallback.Factory.Create(this, () => { }) },
+    ];
+}

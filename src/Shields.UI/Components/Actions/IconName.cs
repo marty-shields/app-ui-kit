@@ -83,4 +83,7 @@ public enum IconName
 
     /// <summary>Concentric broadcast arcs over a dot (<c>podcasts</c>).</summary>
     Podcast,
+
+    /// <summary>Down arrow into a tray (<c>download</c>).</summary>
+    Download,
 }

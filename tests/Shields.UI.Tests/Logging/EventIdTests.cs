@@ -50,6 +50,7 @@ public partial class EventIdTests
             [KitEvent.NumberFieldFocusFailed] = 9601,
             [KitEvent.PullRefreshFailed] = 9701,
             [KitEvent.SheetFocusFailed] = 9801,
+            [KitEvent.ListRowSwipeFailed] = 9901,
         }));
 
     [TestCaseSource(nameof(SourceFiles))]

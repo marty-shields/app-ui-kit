@@ -12,6 +12,7 @@
     <li><code>Leading</code>: content in a narrow centred muted column before the text, the width of <code>--entry-grid-index-width</code>: a number for a numbered line, or an <code>Icon</code> such as the record mark.</li>
     <li><code>Change</code>: a <code>StatChange</code> after the aside: an up or down <code>Icon</code> in the success or error colour with the amount, or a dash for none, read out as "up", "down" or "no change".</li>
     <li><code>Trailing</code>: content at the end, such as edit and delete <code>IconButton</code>s. A tappable row is a button, so keep it non-interactive there. Together these cover the date, headline and detail row, the record and change rows, and the numbered summary line.</li>
+    <li><code>SwipeActions</code>: a list of <code>ListRowAction</code>s, each an <code>Icon</code> name, a label, a tone (primary, secondary or danger) and an <code>EventCallback</code>, revealed when the row is swiped left; tapping a chip runs its callback and closes the row. While open the chevron and <code>Trailing</code> hide behind the opaque row body, only one row per list stays open, and a tap on the open row closes it without firing the row's own click. Known limitation: swipe-only, no TalkBack or keyboard fallback yet.</li>
 </ul>
 
 <h2><code>EmptyState</code></h2>

@@ -1,5 +1,10 @@
+using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Microsoft.JSInterop;
 using Shields.UI.Components.Actions;
 using Shields.UI.Components.Lists;
+using Shields.UI.Logging;
 
 namespace Shields.UI.Tests.Components.Lists;
 
@@ -355,5 +360,208 @@ public class ListRowTests : ComponentTestBase
         var rule = System.Text.RegularExpressions.Regex.Match(css, @"(?m)^\.texts\s*\{(?<rule>[^}]*)\}").Groups["rule"].Value;
 
         Assert.That(rule, Does.Contain("flex: 1;"));
+    }
+
+    private const string ListRowModule = "./_content/Shields.UI/Components/Lists/ListRow.razor.js";
+
+    private static readonly IReadOnlyList<ListRowAction> DownloadOnly =
+        [new ListRowAction(IconName.Download, "Download", ListRowActionTone.Primary)];
+
+    private BunitJSModuleInterop SwipeModule()
+    {
+        var module = Context.JSInterop.SetupModule(ListRowModule);
+        module.Mode = JSRuntimeMode.Loose;
+        return module;
+    }
+
+    [Test]
+    public void swipe_actions_render_one_chip_per_action()
+    {
+        SwipeModule();
+        var cut = Context.Render<ListRow>(p => p
+            .Add(x => x.Text, "Ep 116 — Swipe to download")
+            .Add(x => x.OnClick, () => { })
+            .Add(x => x.SwipeActions, new ListRowAction[]
+            {
+                new(IconName.Download, "Download", ListRowActionTone.Primary) { OnClick = EventCallback.Factory.Create(this, () => { }) },
+                new(IconName.Close, "Cancel", ListRowActionTone.Secondary),
+                new(IconName.Delete, "Remove", ListRowActionTone.Danger),
+            }));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(cut.FindAll(".swipeable[data-listrow]"), Has.Count.EqualTo(1));
+            Assert.That(cut.FindAll(".act"), Has.Count.EqualTo(3));
+            Assert.That(cut.FindAll(".chip.primary"), Has.Count.EqualTo(1));
+            Assert.That(cut.FindAll(".chip.secondary"), Has.Count.EqualTo(1));
+            Assert.That(cut.FindAll(".chip.danger"), Has.Count.EqualTo(1));
+            Assert.That(cut.FindAll(".act .label").Select(l => l.TextContent), Is.EqualTo(new[] { "Download", "Cancel", "Remove" }));
+            Assert.That(cut.FindComponents<Icon>().Select(i => i.Instance.Name), Does.Contain(IconName.Download));
+        });
+    }
+
+    [Test]
+    public void swipe_actions_attach_the_pan_gesture_to_the_row()
+    {
+        var module = SwipeModule();
+
+        var cut = Context.Render<ListRow>(p => p
+            .Add(x => x.Text, "Ep 116")
+            .Add(x => x.OnClick, () => { })
+            .Add(x => x.SwipeActions, DownloadOnly));
+
+        var attach = module.Invocations["attach"].Single();
+        Assert.Multiple(() =>
+        {
+            attach.Arguments[0].ShouldBeElementReferenceTo(cut.Find(".swipeable"));
+            attach.Arguments[1].ShouldBeElementReferenceTo(cut.Find("button.row"));
+            attach.Arguments[2].ShouldBeElementReferenceTo(cut.Find(".actions"));
+        });
+    }
+
+    [Test]
+    public async Task open_hides_chevron_and_trailing()
+    {
+        SwipeModule();
+        var cut = Context.Render<ListRow>(p => p
+            .Add(x => x.Text, "Ep 116")
+            .Add(x => x.Trailing, "<i>x</i>")
+            .Add(x => x.OnClick, () => { })
+            .Add(x => x.SwipeActions, DownloadOnly));
+
+        Assert.That(cut.FindAll(".trailing"), Has.Count.EqualTo(1));
+
+        await cut.InvokeAsync(() => cut.Instance.SetOpenAsync(true));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(cut.Find(".swipeable").ClassList, Does.Contain("open"));
+            Assert.That(cut.FindAll(".chevron"), Is.Empty);
+            Assert.That(cut.FindAll(".trailing"), Is.Empty);
+        });
+    }
+
+    [Test]
+    public async Task close_does_not_invoke_action()
+    {
+        SwipeModule();
+        var clicked = 0;
+        var acted = 0;
+        var cut = Context.Render<ListRow>(p => p
+            .Add(x => x.Text, "Ep 116")
+            .Add(x => x.OnClick, () => clicked++)
+            .Add(x => x.SwipeActions, new ListRowAction[] { new(IconName.Download, "Download", ListRowActionTone.Primary) { OnClick = EventCallback.Factory.Create(this, () => acted++) } }));
+
+        await cut.InvokeAsync(() => cut.Instance.SetOpenAsync(true));
+        cut.Find("button.row").Click();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(clicked, Is.EqualTo(0));
+            Assert.That(acted, Is.EqualTo(0));
+            Assert.That(cut.Find(".swipeable").ClassList, Does.Not.Contain("open"));
+        });
+    }
+
+    [Test]
+    public async Task tapping_a_chip_invokes_its_callback_and_closes_the_row()
+    {
+        SwipeModule();
+        var clicked = 0;
+        var acted = 0;
+        var cut = Context.Render<ListRow>(p => p
+            .Add(x => x.Text, "Ep 116")
+            .Add(x => x.OnClick, () => clicked++)
+            .Add(x => x.SwipeActions, new ListRowAction[] { new(IconName.Download, "Download", ListRowActionTone.Primary) { OnClick = EventCallback.Factory.Create(this, () => acted++) } }));
+
+        await cut.InvokeAsync(() => cut.Instance.SetOpenAsync(true));
+        cut.Find(".act").Click();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(acted, Is.EqualTo(1));
+            Assert.That(clicked, Is.EqualTo(0));
+            Assert.That(cut.Find(".swipeable").ClassList, Does.Not.Contain("open"));
+        });
+    }
+
+    [Test]
+    public async Task a_re_render_closes_the_open_row()
+    {
+        SwipeModule();
+        var cut = Context.Render<ListRow>(p => p
+            .Add(x => x.Text, "Ep 116")
+            .Add(x => x.SwipeActions, DownloadOnly));
+        await cut.InvokeAsync(() => cut.Instance.SetOpenAsync(true));
+
+        cut.Render(p => p
+            .Add(x => x.Text, "Ep 116")
+            .Add(x => x.SwipeActions, DownloadOnly));
+
+        Assert.That(cut.Find(".swipeable").ClassList, Does.Not.Contain("open"));
+    }
+
+    [Test]
+    public void no_actions_markup_unchanged()
+    {
+        var module = SwipeModule();
+        var tappable = Context.Render<ListRow>(p => p
+            .Add(x => x.Text, "Workouts")
+            .Add(x => x.Trailing, "<i>x</i>")
+            .Add(x => x.OnClick, () => { }));
+        var plain = Context.Render<ListRow>(p => p
+            .Add(x => x.Text, "Workouts")
+            .Add(x => x.Trailing, "<i>x</i>"));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(tappable.Find("button.row").ClassList, Is.EquivalentTo(new[] { "row", "clickable" }));
+            Assert.That(tappable.Find("button.row").Children.TakeLast(1).Select(c => c.ClassName), Is.EqualTo(new[] { "chevron" }));
+            Assert.That(tappable.FindAll(".trailing"), Has.Count.EqualTo(1));
+            Assert.That(plain.Find("div.row").ClassList, Is.EquivalentTo(new[] { "row" }));
+            Assert.That(tappable.FindAll(".swipeable, [data-listrow], .actions"), Is.Empty);
+            Assert.That(plain.FindAll(".swipeable, [data-listrow], .actions"), Is.Empty);
+            Assert.That(module.Invocations, Is.Empty);
+        });
+    }
+
+    [Test]
+    public void swipe_attach_fails_logs_it_and_renders_the_row()
+    {
+        var logger = new RecordingLogger<ListRow>();
+        Context.Services.AddSingleton<ILogger<ListRow>>(logger);
+        Context.JSInterop.SetupModule(ListRowModule).SetupVoid("attach", _ => true).SetException(new JSException("Attach failed"));
+
+        var cut = Context.Render<ListRow>(p => p
+            .Add(x => x.Text, "Ep 116")
+            .Add(x => x.SwipeActions, DownloadOnly));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(cut.Find(".text").TextContent, Is.EqualTo("Ep 116"));
+            Assert.That(logger.Records, Is.EqualTo(new[] { ((int)KitEvent.ListRowSwipeFailed, LogLevel.Warning, "Setting up or resetting the swipe gesture failed") }));
+        });
+    }
+
+    [Test]
+    public async Task disposed_detaches_the_pan_gesture()
+    {
+        var module = SwipeModule();
+        var cut = Context.Render<ListRow>(p => p
+            .Add(x => x.Text, "Ep 116")
+            .Add(x => x.SwipeActions, DownloadOnly));
+        var host = cut.Find(".swipeable");
+
+        await Context.DisposeComponentsAsync();
+
+        module.Invocations["detach"].Single().Arguments[0].ShouldBeElementReferenceTo(host);
+    }
+
+    [Test]
+    public void Css_reduced_motion_drops_the_slide_transition()
+    {
+        var css = RepoFiles.Read("src", "Shields.UI", "Components", "Lists", "ListRow.razor.css");
+
+        Assert.That(css, Does.Contain("@media (prefers-reduced-motion: reduce) {\n    .swipeable > .row {\n        transition: none;"));
     }
 }

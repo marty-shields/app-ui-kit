@@ -135,3 +135,91 @@
     align-self: center;
     margin-left: var(--space-3);
 }
+
+/* Swipe actions: the chip strip sits behind the row and a left pan slides the row over it. The row keeps its own
+   scope so the strip never shows through its text while it moves. */
+.swipeable {
+    position: relative;
+    overflow: hidden;
+}
+
+.swipeable > .row {
+    position: relative;
+    z-index: 1;
+    touch-action: pan-y;
+    transition: transform var(--listrow-swipe-duration) ease-out;
+}
+
+/* No transition while a pan drives the transform, so the row follows the pointer. */
+.dragging > .row {
+    transition: none;
+}
+
+.open > .row,
+.dragging > .row {
+    background-color: var(--color-bg);
+}
+
+.actions {
+    position: absolute;
+    inset: 0 0 0 auto;
+    z-index: 0;
+    display: flex;
+    align-items: stretch;
+    visibility: hidden;
+}
+
+.open > .actions,
+.dragging > .actions {
+    visibility: visible;
+}
+
+.act {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1);
+    width: var(--listrow-swipe-column);
+    min-height: var(--touch-target);
+    padding: 0 var(--space-2);
+    border: none;
+    background-color: transparent;
+    cursor: pointer;
+}
+
+.chip {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--touch-target-compact);
+    height: var(--touch-target-compact);
+    border-radius: var(--radius-round);
+}
+
+.chip.primary {
+    background-color: var(--color-primary);
+    color: var(--color-on-primary);
+}
+
+.chip.secondary {
+    background-color: var(--color-secondary);
+    color: var(--color-on-secondary);
+}
+
+.chip.danger {
+    background-color: var(--color-danger);
+    color: var(--color-on-danger);
+}
+
+.label {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+    white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .swipeable > .row {
+        transition: none;
+    }
+}

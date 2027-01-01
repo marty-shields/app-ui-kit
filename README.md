@@ -1,14 +1,14 @@
 # App UI Kit
 
-The shared UI kit for the [Calorie Tracker](https://github.com/marty-shields/calorie-tracker-app) and [Workout Log](https://github.com/marty-shields/workout-log-app) Android apps (.NET MAUI Blazor Hybrid).
+The shared UI kit for the [Calorie Tracker](https://github.com/marty-shields/calorie-tracker-app), [Workout Log](https://github.com/marty-shields/workout-log-app) and [DAB Radio](https://github.com/marty-shields/dab-radio-app) Android apps (.NET MAUI Blazor Hybrid).
 
-It will hold what the two apps should always have in common, so a change is made once and both apps pick it up:
+It will hold what the apps should always have in common, so a change is made once and every app picks it up:
 
 - **Design tokens and base styles:** colours, type, spacing, corners and touch targets.
 - **General components:** buttons, icons, inputs, list rows, cards, tiles, the screen frame and the bottom bar.
 - **The stories shell:** the phone frame, theme switch and token sheet used by every stories site.
 - **Design-system tests:** tokens-only CSS, contrast and touch-target checks that the apps reuse.
-- **One stories site** showing the kit and both apps' screens.
+- **One stories site** showing the kit and the apps' screens.
 
 Screens stay in each app's repo; the apps keep no tokens or general components of their own. The apps install the kit as NuGet packages: `Shields.UI`, `Shields.UI.Stories` and `Shields.UI.Testing`.
 
@@ -26,7 +26,7 @@ dotnet test tests/Shields.UI.Tests
 dotnet run --project src/Shields.UI.Stories.Host     # http://localhost:5056, the kit's stories only
 ```
 
-The combined stories site is published at <https://marty-shields.github.io/app-ui-kit/>. It shows the kit's Foundations and components and every screen of Calorie Tracker and Workout Log, each app's `main` built against the kit's `main`. The [AGENTS.md](AGENTS.md) Commands say how to run it locally, with both app repos cloned beside this one. Every PR also builds and tests both apps' UI against the change (`apps-check`).
+The combined stories site is published at <https://marty-shields.github.io/app-ui-kit/>. It shows the kit's Foundations and components and every screen of Calorie Tracker, Workout Log and DAB Radio, each app's `main` built against the kit's `main`. The [AGENTS.md](AGENTS.md) Commands say how to run it locally, with the app repos cloned beside this one. Every PR also builds and tests the apps' UI against the change (`apps-check`).
 
 ## Licence
 

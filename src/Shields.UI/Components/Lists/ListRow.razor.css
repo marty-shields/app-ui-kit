@@ -136,8 +136,9 @@
     margin-left: var(--space-3);
 }
 
-/* Swipe actions: the chip strip sits behind the row and a left pan slides the row over it. The row keeps its own
-   scope so the strip never shows through its text while it moves. */
+/* Swipe actions: the chip strip sits at the row's right edge, inside the row's bounds, above the opaque row body.
+   Opening gives the texts way with padding-right so the row's own content stays fully visible next to the chips;
+   Razor sets --list-row-swipe-reveal to the chip columns, and the pan script drives --list-row-swipe-progress mid-drag. */
 .swipeable {
     position: relative;
     overflow: hidden;
@@ -147,12 +148,31 @@
     position: relative;
     z-index: 1;
     touch-action: pan-y;
-    transition: transform var(--list-row-swipe-duration) ease-out;
+    transition: padding-right var(--list-row-swipe-duration) ease-out;
 }
 
-/* No transition while a pan drives the transform, so the row follows the pointer. */
-.dragging > .row {
-    transition: none;
+.open > .row {
+    /* The open row is the chip column (circle, gap, label) plus a little room, so the circle sits with breathing
+       space above and below. The label's line-height makes the calc exact. The tap target stays the whole column:
+       .act keeps min-height var(--touch-target); only the circle shrinks. */
+    min-height: calc(var(--list-row-swipe-chip) + var(--space-1) + var(--font-size-xs) * var(--line-height) + var(--space-2));
+    padding-right: var(--list-row-swipe-reveal);
+}
+
+.open > .actions {
+    visibility: visible;
+    width: var(--list-row-swipe-reveal);
+}
+
+/* The yielded texts truncate to one line each, so the open row stays as tall as the chip column instead of
+   wrapping the freed sliver into a tower of one-character lines. The pan drags the reveal too, so it truncates there. */
+.open .text,
+.dragging .text,
+.open .detail,
+.dragging .detail {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
 }
 
 .open > .row,
@@ -160,18 +180,29 @@
     background-color: var(--color-bg);
 }
 
+/* A pan drives the reveal itself, so nothing transitions and the progressive width wins over the open state. */
+.dragging > .row {
+    transition: none;
+    padding-right: var(--list-row-swipe-progress);
+}
+
+.dragging > .actions {
+    transition: none;
+    visibility: visible;
+    width: var(--list-row-swipe-progress);
+}
+
 .actions {
     position: absolute;
     inset: 0 0 0 auto;
-    z-index: 0;
+    z-index: 2;
     display: flex;
     align-items: stretch;
+    justify-content: flex-end;
+    width: 0;
+    overflow: hidden;
     visibility: hidden;
-}
-
-.open > .actions,
-.dragging > .actions {
-    visibility: visible;
+    transition: width var(--list-row-swipe-duration) ease-out;
 }
 
 .act {
@@ -192,8 +223,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: var(--touch-target-compact);
-    height: var(--touch-target-compact);
+    width: var(--list-row-swipe-chip);
+    height: var(--list-row-swipe-chip);
     border-radius: var(--radius-round);
 }
 
@@ -215,11 +246,13 @@
 .label {
     color: var(--color-text-muted);
     font-size: var(--font-size-xs);
+    line-height: var(--line-height);
     white-space: nowrap;
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .swipeable > .row {
+    .swipeable > .row,
+    .swipeable > .actions {
         transition: none;
     }
 }

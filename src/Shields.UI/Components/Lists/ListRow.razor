@@ -10,7 +10,7 @@
 }
 else
 {
-    <div class="swipeable @(isOpen ? "open" : null)" @ref="swipeHost" data-listrow>
+    <div class="swipeable @(isOpen ? "open" : null)" style="@RevealVariable" @ref="swipeHost" data-listrow>
         <div class="actions" @ref="actionsStrip">
             @foreach (var action in EffectiveSwipeActions)
             {
@@ -33,7 +33,7 @@ else
     [Parameter]
     public string? Detail { get; set; }
 
-    /// <summary>Muted text at the right, before the chevron.</summary>
+    /// <summary>Muted text at the right, before the chevron. Hidden while the row is open on a swipeable row.</summary>
     [Parameter]
     public string? Aside { get; set; }
 
@@ -77,7 +77,8 @@ else
     public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
 
     /// <summary>
-    /// Actions a left pan reveals behind the row, shown left to right; an empty list counts as null. Tapping a chip runs its callback and closes the row; while open the chevron and <see cref="Trailing"/> hide and the row body turns opaque.
+    /// Actions a left pan reveals at the row's right edge, shown left to right; an empty list counts as null. Tapping a chip runs its callback and closes the row; while open the chevron, <see cref="Aside"/> and <see cref="Trailing"/> hide and the texts give way to the chips, truncating to fit.
+    /// The open row survives a content re-render, such as a detail line updating; it closes only when these actions change or go away.
     /// Opening a row closes any other open row, but only between rows rendered as siblings in the same container: render the rows of one list inside one parent for one-open-at-a-time to work.
     /// Swipe-only for now: there is no TalkBack or keyboard fallback yet, a known limitation. Null, the default, leaves the row without pan handling.
     /// </summary>
@@ -90,11 +91,16 @@ else
         {
             throw new ArgumentOutOfRangeException(nameof(HeadingLevel), HeadingLevel, "HeadingLevel is 2 to 6, or null.");
         }
-    }
 
-    protected override Task OnParametersSetAsync() =>
-        // A re-render closes the open row: no stale open row survives a parent re-render.
-        isOpen ? SetOpenAsync(false) : Task.CompletedTask;
+        // A plain content re-render keeps the open row: a detail line updating, such as a download percent ticking,
+        // must not snap it shut. Only the actions changing shape, or going away, close it.
+        var actions = EffectiveSwipeActions;
+        if (!SameActions(actions, lastActions))
+        {
+            isOpen = false;
+            lastActions = actions is null ? null : actions.ToArray();
+        }
+    }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -202,7 +208,7 @@ else
                 <span class="leading">@Leading</span>
             }
             @Texts
-            @if (Aside is not null)
+            @if (Aside is not null && !isOpen)
             {
                 <span class="aside">@Aside</span>
             }
@@ -287,6 +293,36 @@ else
     /// <summary>The actions when they can do something: null and an empty list both leave the row plain.</summary>
     private IReadOnlyList<ListRowAction>? EffectiveSwipeActions => SwipeActions is { Count: > 0 } ? SwipeActions : null;
 
+    // The reveal width the open state and the CSS read, one chip column per action; the pan script overrides the
+    // reveal mid-drag with --list-row-swipe-progress while it drives the strip itself.
+    private string RevealVariable => $"--list-row-swipe-reveal: calc(var(--list-row-swipe-column) * {SwipeActions?.Count ?? 0})";
+
+    // Compares what shapes the row: icon, label and tone. The OnClick callback is left out because a re-render may
+    // hand over a fresh instance of the same action, which must not close the row.
+    private static bool SameActions(IReadOnlyList<ListRowAction>? a, IReadOnlyList<ListRowAction>? b)
+    {
+        if (ReferenceEquals(a, b))
+        {
+            return true;
+        }
+
+        if (a is null || b is null || a.Count != b.Count)
+        {
+            return false;
+        }
+
+        for (var i = 0; i < a.Count; i++)
+        {
+            if (a[i].Icon != b[i].Icon || a[i].Label != b[i].Label || a[i].Tone != b[i].Tone)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private IReadOnlyList<ListRowAction>? lastActions;
     private bool isOpen;
     private bool disposed;
     private bool attached;

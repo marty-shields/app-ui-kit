@@ -1,7 +1,7 @@
-# Publishes the combined stories site (issue #16) to GitHub Pages: the kit's stories and both apps' screens, each app's
+# Publishes the combined stories site (issue #16) to GitHub Pages: the kit's stories and the apps' screens, each app's
 # main built against the kit's main (-p:UseKitSource=true). It runs on every push to main, once a day (so a change merged
-# to an app's main shows up without a kit change) and on demand. The site's Foundations/Built from page names the three
-# commits it was built from.
+# to an app's main shows up without a kit change) and on demand. The site's Foundations/Built from page names the commits
+# it was built from.
 name: Stories site
 
 on:
@@ -42,6 +42,13 @@ jobs:
           path: workout-log-app
           persist-credentials: false
 
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: marty-shields/dab-radio-app
+          ref: main
+          path: dab-radio
+          persist-credentials: false
+
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: app-ui-kit/global.json
@@ -57,6 +64,7 @@ jobs:
             "-p:KitCommit=$(git -C app-ui-kit rev-parse HEAD)" \
             "-p:CalorieTrackerCommit=$(git -C calorie-tracker-app rev-parse HEAD)" \
             "-p:WorkoutLogCommit=$(git -C workout-log-app rev-parse HEAD)" \
+            "-p:DabRadioCommit=$(git -C dab-radio rev-parse HEAD)" \
             "-p:BuiltAt=$(date -u '+%Y-%m-%d %H:%M')"
 
       # The site is served under /<repo>/, not the root.

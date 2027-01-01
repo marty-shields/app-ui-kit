@@ -1,5 +1,5 @@
 // Pointer pan for ListRow swipe actions. The component owns the open state through SetOpenAsync; this module owns
-// the row's translateX while a pan runs and snaps it to rest when the pan settles.
+// the reveal width while a pan runs, through the --list-row-swipe-progress custom property, and settles it when the pan ends.
 const entries = new WeakMap();
 
 // A horizontal pan ends in a click the browser fires after pointerup; swallow it so the row's own tap handler
@@ -40,14 +40,17 @@ export function attach(host, row, actions, dotNet) {
 
     const state = { pointerId: null, startX: 0, startY: 0, dx: 0, dragging: false, clickSwallow: null };
     const isOpen = () => host.classList.contains("open");
-    const width = () => actions.offsetWidth;
     const column = () => {
         const value = parseFloat(getComputedStyle(actions).getPropertyValue("--list-row-swipe-column"));
-        return Number.isFinite(value) ? value : width();
+        return Number.isFinite(value) ? value : actions.firstElementChild?.offsetWidth ?? 0;
     };
-    const resting = () => (isOpen() ? -width() : 0);
-    const settle = () => {
-        row.style.transform = resting() === 0 ? "" : `translateX(${resting()}px)`;
+    const full = () => column() * actions.childElementCount;
+    const setReveal = (px) => {
+        if (px <= 0) {
+            host.style.removeProperty("--list-row-swipe-progress");
+        } else {
+            host.style.setProperty("--list-row-swipe-progress", `${px}px`);
+        }
     };
 
     const down = (event) => {
@@ -87,9 +90,10 @@ export function attach(host, row, actions, dotNet) {
             swallowClick(row, state);
         }
 
+        // A left pan reveals the strip; dragging an open row right gives the reveal back.
         state.dx = dx;
-        const offset = Math.min(0, Math.max(resting() + dx, -width()));
-        row.style.transform = `translateX(${offset}px)`;
+        const revealed = Math.min(full(), Math.max(0, (isOpen() ? full() : 0) - dx));
+        setReveal(revealed);
     };
 
     const up = (event) => {
@@ -104,17 +108,21 @@ export function attach(host, row, actions, dotNet) {
 
         const threshold = column() / 2;
         if (!isOpen() && -state.dx >= threshold) {
+            // Past half a column: the open state takes the reveal from the pan and the component syncs its state.
             host.classList.remove("dragging");
+            setReveal(0);
             host.classList.add("open");
-            row.style.transform = `translateX(${-width()}px)`;
             dotNet.invokeMethodAsync("SetOpenAsync", true);
             closeSiblings(host);
         } else if (isOpen() && state.dx >= threshold) {
-            // The component clears the open state and calls reset, which slides the row back.
+            // Past half a column the other way: drop the open class now so the strip holds the pan's reveal, then
+            // let the component close and call reset, which takes the drag down and animates the strip away.
+            host.classList.remove("open");
             dotNet.invokeMethodAsync("SetOpenAsync", false);
         } else {
+            // Below threshold: snap back to rest; the CSS transition animates to the class-driven width.
             host.classList.remove("dragging");
-            settle();
+            setReveal(0);
         }
     };
 
@@ -130,7 +138,7 @@ export function attach(host, row, actions, dotNet) {
         }
 
         host.classList.remove("dragging");
-        settle();
+        setReveal(0);
     };
 
     entries.set(host, { row, state, dotNet, down, move, up, cancel });
@@ -154,12 +162,14 @@ export function detach(host) {
     entry.row.removeEventListener("pointercancel", entry.cancel);
 }
 
-// Clears the row's inline translateX after the component closed it, so the CSS transition slides it back.
+// Takes the pan's drag class and inline reveal down after the component closed the row, so the strip and the row's
+// padding animate back from where the pan left them.
 export function reset(host) {
     const entry = entries.get(host);
     if (!entry) {
         return;
     }
 
-    entry.row.style.removeProperty("transform");
+    host.classList.remove("dragging");
+    host.style.removeProperty("--list-row-swipe-progress");
 }

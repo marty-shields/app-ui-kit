@@ -1,6 +1,6 @@
 # App UI Kit
 
-The shared UI kit for the [Calorie Tracker](https://github.com/marty-shields/calorie-tracker-app), [Workout Log](https://github.com/marty-shields/workout-log-app) and [DAB Radio](https://github.com/marty-shields/dab-radio) Android apps (.NET MAUI Blazor Hybrid).
+The shared UI kit for the [Calorie Tracker](https://github.com/marty-shields/calorie-tracker-app), [Workout Log](https://github.com/marty-shields/workout-log-app) and [DAB Radio](https://github.com/marty-shields/dab-radio-app) Android apps (.NET MAUI Blazor Hybrid).
 
 It will hold what the apps should always have in common, so a change is made once and every app picks it up:
 

@@ -61,7 +61,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: steps.docs.outputs.only != 'true'
         with:
-          repository: marty-shields/dab-radio
+          repository: marty-shields/dab-radio-app
           ref: main
           path: dab-radio
           persist-credentials: false

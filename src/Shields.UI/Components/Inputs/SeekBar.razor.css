@@ -47,6 +47,7 @@
 }
 
 .track:hover .knob,
+.track:focus-visible .knob,
 .track.dragging .knob {
     --knob: calc(var(--seek-bar-knob) * 1.5);
 }

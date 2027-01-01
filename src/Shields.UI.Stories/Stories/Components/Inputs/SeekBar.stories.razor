@@ -9,6 +9,9 @@
     </Story>
 
     <Story Name="Dragging">
+        <Description>
+            <p>A live drag demo, not a static frame: press and drag the knob (or tap the track) to preview a position. While dragging, the knob grows, a time bubble rides it and the fill previews the position; on release the bar seeks to the final position. At rest it looks like Mid-episode because the preview only exists during a real pointer drag.</p>
+        </Description>
         <Template>
             <SeekBar Value="@dragging" Max="@episode" OnSeek="Seek" AriaLabel="Episode position" TestId="example-seekbar-drag" />
         </Template>

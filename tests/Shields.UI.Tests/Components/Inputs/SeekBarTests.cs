@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Shields.UI.Components.Inputs;
@@ -33,6 +34,27 @@ public class SeekBarTests : ComponentTestBase
             Assert.That(cut.Find(".rail").GetAttribute("style"), Does.Contain("--seek: 0.25"));
             Assert.That(cut.Find("[data-testid=seek-elapsed]").TextContent, Is.EqualTo("30:00"));
             Assert.That(cut.Find("[data-testid=seek-total]").TextContent, Is.EqualTo("2:00:00"));
+        });
+    }
+
+    [Test]
+    public void label_shows_the_hour_at_one_hour_and_drops_it_below()
+    {
+        Module();
+        var below = Context.Render<SeekBar>(p => p
+            .Add(x => x.Value, new TimeSpan(0, 59, 59))
+            .Add(x => x.Max, new TimeSpan(1, 0, 0))
+            .Add(x => x.TestId, "below"));
+        var at = Context.Render<SeekBar>(p => p
+            .Add(x => x.Value, new TimeSpan(1, 0, 0))
+            .Add(x => x.Max, new TimeSpan(2, 0, 0))
+            .Add(x => x.TestId, "at"));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(below.Find("[data-testid=below-elapsed]").TextContent, Is.EqualTo("59:59"));
+            Assert.That(below.Find("[data-testid=below-total]").TextContent, Is.EqualTo("1:00:00"));
+            Assert.That(at.Find("[data-testid=at-elapsed]").TextContent, Is.EqualTo("1:00:00"));
         });
     }
 
@@ -110,6 +132,30 @@ public class SeekBarTests : ComponentTestBase
     }
 
     [Test]
+    public void drag_clamps_beyond_the_track_ends()
+    {
+        var seeked = new List<TimeSpan>();
+        Module(withBox: true);
+        var cut = Context.Render<SeekBar>(p => p
+            .Add(x => x.Value, TimeSpan.FromMinutes(30))
+            .Add(x => x.Max, TimeSpan.FromHours(2))
+            .Add(x => x.TestId, "seek")
+            .Add(x => x.OnSeek, EventCallback.Factory.Create<TimeSpan>(this, seeked.Add)));
+
+        // The track spans x=0 to x=200; a release past either end clamps to the nearest episode end.
+        cut.Find("[data-testid=seek-track]").TriggerEvent("onpointerdown", new PointerEventArgs { ClientX = 100, PointerId = 1 });
+        cut.Find("[data-testid=seek-track]").TriggerEvent("onpointermove", new PointerEventArgs { ClientX = 500, PointerId = 1 });
+        cut.WaitForAssertion(() => Assert.That(cut.Find("[data-testid=seek-bubble]").TextContent, Is.EqualTo("2:00:00")));
+        cut.Find("[data-testid=seek-track]").TriggerEvent("onpointerup", new PointerEventArgs { ClientX = 500, PointerId = 1 });
+
+        cut.Find("[data-testid=seek-track]").TriggerEvent("onpointerdown", new PointerEventArgs { ClientX = 100, PointerId = 2 });
+        cut.Find("[data-testid=seek-track]").TriggerEvent("onpointermove", new PointerEventArgs { ClientX = -50, PointerId = 2 });
+        cut.Find("[data-testid=seek-track]").TriggerEvent("onpointerup", new PointerEventArgs { ClientX = -50, PointerId = 2 });
+
+        cut.WaitForAssertion(() => Assert.That(seeked, Is.EqualTo(new[] { TimeSpan.FromHours(2), TimeSpan.Zero })));
+    }
+
+    [Test]
     public void arrow_keys_step_and_home_end_jump()
     {
         var seeked = new List<TimeSpan>();
@@ -174,13 +220,71 @@ public class SeekBarTests : ComponentTestBase
 
         var custom = new List<TimeSpan>();
         var stepped = Context.Render<SeekBar>(p => p
-            .Add(x => x.Value, TimeSpan.Zero)
+            .Add(x => x.Value, TimeSpan.FromMinutes(30))
             .Add(x => x.Max, TimeSpan.FromHours(1))
             .Add(x => x.Step, TimeSpan.FromSeconds(30))
             .Add(x => x.OnSeek, EventCallback.Factory.Create<TimeSpan>(this, custom.Add)));
 
-        stepped.Find(".track").KeyDown(new KeyboardEventArgs { Key = "ArrowLeft" });
-        stepped.WaitForAssertion(() => Assert.That(custom, Is.EqualTo(new[] { TimeSpan.Zero }), "clamped at the start"));
+        // Steps from a non-zero value, so a hardcoded 10s default would give 30:10 instead.
+        stepped.Find(".track").KeyDown(new KeyboardEventArgs { Key = "ArrowRight" });
+        stepped.WaitForAssertion(() => Assert.That(custom, Is.EqualTo(new[] { TimeSpan.FromSeconds(30 * 60 + 30) })));
+    }
+
+    [Test]
+    public void renders_labels_in_the_invariant_culture()
+    {
+        var saved = CultureInfo.CurrentCulture;
+        try
+        {
+            CultureInfo.CurrentCulture = new CultureInfo("de-DE");
+            Module();
+            var cut = Context.Render<SeekBar>(p => p
+                .Add(x => x.Value, new TimeSpan(1, 52, 0))
+                .Add(x => x.Max, new TimeSpan(1, 52, 0))
+                .Add(x => x.TestId, "seek"));
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(cut.Find("[data-testid=seek-elapsed]").TextContent, Is.EqualTo("1:52:00"));
+                Assert.That(cut.Find("[data-testid=seek-total]").TextContent, Is.EqualTo("1:52:00"));
+                Assert.That(cut.Find(".track").GetAttribute("aria-valuetext"), Is.EqualTo("1:52:00"));
+            });
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = saved;
+        }
+    }
+
+    [Test]
+    public void max_of_zero_renders_empty_and_never_seeks()
+    {
+        var seeked = new List<TimeSpan>();
+        Module(withBox: true);
+        var cut = Context.Render<SeekBar>(p => p
+            .Add(x => x.Value, TimeSpan.FromMinutes(30))
+            .Add(x => x.Max, TimeSpan.Zero)
+            .Add(x => x.TestId, "seek")
+            .Add(x => x.OnSeek, EventCallback.Factory.Create<TimeSpan>(this, seeked.Add)));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(cut.Find(".rail").GetAttribute("style"), Does.Contain("--seek: 0"));
+            Assert.That(cut.Find("[data-testid=seek-elapsed]").TextContent, Is.EqualTo("0:00"));
+            Assert.That(cut.Find("[data-testid=seek-total]").TextContent, Is.EqualTo("0:00"));
+        });
+
+        cut.Find("[data-testid=seek-track]").KeyDown(new KeyboardEventArgs { Key = "ArrowRight" });
+        cut.Find("[data-testid=seek-track]").KeyDown(new KeyboardEventArgs { Key = "End" });
+        cut.Find("[data-testid=seek-track]").TriggerEvent("onpointerdown", new PointerEventArgs { ClientX = 100, PointerId = 1 });
+        cut.Find("[data-testid=seek-track]").TriggerEvent("onpointermove", new PointerEventArgs { ClientX = 150, PointerId = 1 });
+        cut.Find("[data-testid=seek-track]").TriggerEvent("onpointerup", new PointerEventArgs { ClientX = 150, PointerId = 1 });
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(seeked, Is.Empty, "no episode, so no seek");
+            Assert.That(cut.FindAll("[data-testid=seek-bubble]"), Is.Empty);
+        });
     }
 
     [Test]

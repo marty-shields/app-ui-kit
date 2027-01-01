@@ -35,6 +35,14 @@ public class IconTests : ComponentTestBase
     }
 
     [Test]
+    public void remove_done_icon_renders_material_path()
+    {
+        var cut = Context.Render<Icon>(p => p.Add(x => x.Name, IconName.RemoveDone));
+
+        Assert.That(cut.Find("path").GetAttribute("d"), Is.EqualTo("M873-88 609-352 495-238 269-464l56-58 170 170 56-56-414-414 56-58 736 736-56 56ZM269-238 43-464l56-56 170 170 56 56-56 56Zm452-226-56-56 196-196 58 54-198 198ZM607-578l-56-56 86-86 56 56-86 86Z"));
+    }
+
+    [Test]
     public void Default_IsNeitherMutedNorSmall()
     {
         var cut = Context.Render<Icon>(p => p.Add(x => x.Name, IconName.Chevron));

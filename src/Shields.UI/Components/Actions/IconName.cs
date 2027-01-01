@@ -86,4 +86,7 @@ public enum IconName
 
     /// <summary>Down arrow into a tray (<c>download</c>).</summary>
     Download,
+
+    /// <summary>Two ticks struck through (<c>remove_done</c>).</summary>
+    RemoveDone,
 }

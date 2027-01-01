@@ -1,14 +1,26 @@
-@if (OnClick.HasDelegate)
+@using Microsoft.Extensions.Logging
+@using Microsoft.JSInterop
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+@inject ILogger<ListRow> Logger
+
+@if (EffectiveSwipeActions is null)
 {
-    <button @attributes="AdditionalAttributes" type="button" class="row clickable @Modifiers" data-testid="@TestId" @onclick="OnClick">
-        @Body
-        <span class="chevron"><Icon Name="IconName.Chevron" Tone="IconTone.Muted" /></span>
-    </button>
+    @Row
 }
 else
 {
-    <div @attributes="AdditionalAttributes" class="row @Modifiers" data-testid="@TestId">
-        @Body
+    <div class="swipeable @(isOpen ? "open" : null)" @ref="swipeHost" data-listrow>
+        <div class="actions" @ref="actionsStrip">
+            @foreach (var action in EffectiveSwipeActions)
+            {
+                <button type="button" class="act" @onclick="() => TapActionAsync(action)">
+                    <span class="chip @ToneClass(action.Tone)"><Icon Name="@action.Icon" Size="IconSize.Small" /></span>
+                    <span class="label">@action.Label</span>
+                </button>
+            }
+        </div>
+        @Row
     </div>
 }
 
@@ -25,7 +37,7 @@ else
     [Parameter]
     public string? Aside { get; set; }
 
-    /// <summary>Raised when the row is tapped. The row is not tappable, and shows no chevron, when unset.</summary>
+    /// <summary>Raised when the row is tapped. The row is not tappable, and shows no chevron, when unset. On a row with <see cref="SwipeActions"/> a tap on the open row closes it only and does not raise this.</summary>
     [Parameter]
     public EventCallback OnClick { get; set; }
 
@@ -45,7 +57,7 @@ else
     [Parameter]
     public StatChange? Change { get; set; }
 
-    /// <summary>Content at the end of the row, after the change and before the chevron, such as action buttons. A tappable row is a button, so keep this non-interactive when <see cref="OnClick"/> is set.</summary>
+    /// <summary>Content at the end of the row, after the change and before the chevron, such as action buttons. A tappable row is a button, so keep this non-interactive when <see cref="OnClick"/> is set. Hidden while the row is open on a swipeable row.</summary>
     [Parameter]
     public RenderFragment? Trailing { get; set; }
 
@@ -64,6 +76,14 @@ else
     [Parameter(CaptureUnmatchedValues = true)]
     public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
 
+    /// <summary>
+    /// Actions a left pan reveals behind the row, shown left to right; an empty list counts as null. Tapping a chip runs its callback and closes the row; while open the chevron and <see cref="Trailing"/> hide and the row body turns opaque.
+    /// Opening a row closes any other open row, but only between rows rendered as siblings in the same container: render the rows of one list inside one parent for one-open-at-a-time to work.
+    /// Swipe-only for now: there is no TalkBack or keyboard fallback yet, a known limitation. Null, the default, leaves the row without pan handling.
+    /// </summary>
+    [Parameter]
+    public IReadOnlyList<ListRowAction>? SwipeActions { get; set; }
+
     protected override void OnParametersSet()
     {
         if (HeadingLevel is < 2 or > 6)
@@ -72,12 +92,108 @@ else
         }
     }
 
+    protected override Task OnParametersSetAsync() =>
+        // A re-render closes the open row: no stale open row survives a parent re-render.
+        isOpen ? SetOpenAsync(false) : Task.CompletedTask;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (EffectiveSwipeActions is null)
+        {
+            // SwipeActions went away again: take the gesture down with the markup.
+            if (attached)
+            {
+                attached = false;
+                await DetachAsync();
+            }
+
+            return;
+        }
+
+        if (attached)
+        {
+            return;
+        }
+
+        try
+        {
+            self ??= DotNetObjectReference.Create(this);
+            module ??= await JS.InvokeAsync<IJSObjectReference>("import", "./_content/Shields.UI/Components/Lists/ListRow.razor.js");
+            attached = true;
+            await module.InvokeVoidAsync("attach", swipeHost, rowElement, actionsStrip, self);
+        }
+        catch (Exception exception) when (!disposed)
+        {
+            Log.SwipeFailed(Logger, exception);
+        }
+    }
+
+    /// <summary>Opens or closes the row; the gesture script calls it when a pan settles, so tests can drive the open state without a real pointer.</summary>
+    /// <param name="open">True to reveal the chips, false to slide them away.</param>
+    [JSInvokable]
+    public Task SetOpenAsync(bool open)
+    {
+        if (isOpen == open)
+        {
+            return Task.CompletedTask;
+        }
+
+        isOpen = open;
+        StateHasChanged();
+        return open ? Task.CompletedTask : ResetAsync();
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        disposed = true;
+        if (module is not null)
+        {
+            try
+            {
+                await module.InvokeVoidAsync("detach", swipeHost);
+                await module.DisposeAsync();
+            }
+            catch (JSDisconnectedException)
+            {
+            }
+        }
+
+        self?.Dispose();
+    }
+
     private string Modifiers => string.Join(' ', new[]
     {
         Detail is not null ? "two-line" : null,
         Layout == ListRowLayout.Headline ? "headline" : null,
         Divider ? null : "no-divider",
     }.Where(c => c is not null));
+
+    private RenderFragment Row =>
+        @<text>
+            @if (OnClick.HasDelegate)
+            {
+                <button @attributes="AdditionalAttributes" type="button" class="row clickable @Modifiers" data-testid="@TestId" @ref="rowElement" @onclick="RowTappedAsync">
+                    @Body
+                    @if (!isOpen)
+                    {
+                        <span class="chevron"><Icon Name="IconName.Chevron" Tone="IconTone.Muted" /></span>
+                    }
+                </button>
+            }
+            else if (EffectiveSwipeActions is not null)
+            {
+                @* The swipe wrapper needs a tap on the row body to close the row, so this row carries a handler the plain static row does not. *@
+                <div @attributes="AdditionalAttributes" class="row @Modifiers" data-testid="@TestId" @ref="rowElement" @onclick="RowTappedAsync">
+                    @Body
+                </div>
+            }
+            else
+            {
+                <div @attributes="AdditionalAttributes" class="row @Modifiers" data-testid="@TestId" @ref="rowElement">
+                    @Body
+                </div>
+            }
+        </text>;
 
     private RenderFragment Body =>
         @<text>
@@ -94,7 +210,7 @@ else
             {
                 <ChangeIndicator Change="Change" />
             }
-            @if (Trailing is not null)
+            @if (Trailing is not null && !isOpen)
             {
                 <span class="trailing">@Trailing</span>
             }
@@ -108,4 +224,75 @@ else
                 <span class="detail" data-wrap-ok>@Detail</span>
             }
         </span>;
+
+    private Task RowTappedAsync()
+    {
+        if (isOpen)
+        {
+            // A tap on the open row body closes it only; the row's own click must not fire.
+            return SetOpenAsync(false);
+        }
+
+        return OnClick.InvokeAsync();
+    }
+
+    private async Task TapActionAsync(ListRowAction action)
+    {
+        await action.OnClick.InvokeAsync();
+        await SetOpenAsync(false);
+    }
+
+    private async Task DetachAsync()
+    {
+        if (module is null)
+        {
+            return;
+        }
+
+        try
+        {
+            await module.InvokeVoidAsync("detach", swipeHost);
+        }
+        catch (Exception exception) when (!disposed)
+        {
+            Log.SwipeFailed(Logger, exception);
+        }
+    }
+
+    private async Task ResetAsync()
+    {
+        if (module is null)
+        {
+            return;
+        }
+
+        try
+        {
+            await module.InvokeVoidAsync("reset", swipeHost);
+        }
+        catch (Exception exception) when (!disposed)
+        {
+            Log.SwipeFailed(Logger, exception);
+        }
+    }
+
+    private static string ToneClass(ListRowActionTone tone) => tone switch
+    {
+        ListRowActionTone.Primary => "primary",
+        ListRowActionTone.Secondary => "secondary",
+        ListRowActionTone.Danger => "danger",
+        _ => string.Empty,
+    };
+
+    /// <summary>The actions when they can do something: null and an empty list both leave the row plain.</summary>
+    private IReadOnlyList<ListRowAction>? EffectiveSwipeActions => SwipeActions is { Count: > 0 } ? SwipeActions : null;
+
+    private bool isOpen;
+    private bool disposed;
+    private bool attached;
+    private ElementReference swipeHost;
+    private ElementReference rowElement;
+    private ElementReference actionsStrip;
+    private IJSObjectReference? module;
+    private DotNetObjectReference<ListRow>? self;
 }

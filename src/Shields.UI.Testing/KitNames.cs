@@ -20,7 +20,7 @@ public static class KitNames
     {
         "AlertTone", "AppLifecycle", "AppLifecycleBridge", "BackButton", "BackButtonBridge", "BannerTone", "BarListItem", "BarListLabelWidth", "BarListTestIdBy", "BarListValueWidth", "BottomNavItem",
         "ButtonVariant", "CalendarDay", "CalendarStyle", "ChangeDirection", "DataSeries", "DataSeriesExtensions", "DateRange", "DateRangeDisplay", "DayLabel", "EntryGridAsideWidth", "IAppLifecycle", "IAppStart", "IBackButton", "IconButtonStyle",
-        "IconName", "IconSize", "IconTone", "KitEvent", "LegendItem", "LegendSwatch", "LineChartPoint", "ListRowLayout", "PeriodKind", "RadioOption",
+        "IconName", "IconSize", "IconTone", "KitEvent", "LegendItem", "LegendSwatch", "LineChartPoint", "ListRowAction", "ListRowActionTone", "ListRowLayout", "PeriodKind", "RadioOption",
         "ShieldsUiServiceCollectionExtensions", "SnackbarMessage", "SnackbarService", "StackedBarSegment", "StatChange",
         "SystemBarInsetWriter", "TargetStatus", "TargetStatuses", "TextElement", "TextVariant", "ThemePreference", "ThemeService", "TrendBarPoint", "TrendBarStyle", "ValueKind"
     };

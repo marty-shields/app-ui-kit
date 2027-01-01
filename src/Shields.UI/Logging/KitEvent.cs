@@ -44,4 +44,7 @@ public enum KitEvent
 
     /// <summary><see cref="Components.Overlays.Sheet"/>: loading or running the script that moves focus into the sheet or back to its opener failed.</summary>
     SheetFocusFailed = 9801,
+
+    /// <summary><see cref="Components.Lists.ListRow"/>: attaching the swipe gesture, or resetting the row after it closed, failed.</summary>
+    ListRowSwipeFailed = 9901,
 }

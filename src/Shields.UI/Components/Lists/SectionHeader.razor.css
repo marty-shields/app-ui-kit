@@ -81,7 +81,7 @@
 .sticky {
     position: sticky;
     top: var(--section-header-sticky-top);
-    z-index: 1;
+    z-index: var(--z-content);
     padding-top: var(--space-2);
     padding-bottom: var(--space-1);
     border-bottom: var(--border-width) solid var(--color-border-strong);

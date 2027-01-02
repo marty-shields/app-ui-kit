@@ -8,7 +8,7 @@
 
 .top-bar {
     position: relative;
-    z-index: 3;
+    z-index: var(--z-bar);
     --color-text: var(--color-on-bar);
     --color-text-muted: var(--color-on-bar-muted);
     --color-focus: var(--color-on-bar);
@@ -40,7 +40,7 @@
 
 .toolbar {
     position: relative;
-    z-index: 3;
+    z-index: var(--z-bar);
     flex: 0 1 auto;
     min-height: 0;
     overflow-y: auto;
@@ -57,7 +57,7 @@
 .pull-refresh {
     --pull: var(--pull-refresh-threshold);
     position: relative;
-    z-index: 2;
+    z-index: var(--z-content-raised);
     display: flex;
     justify-content: center;
     height: 0;
@@ -131,8 +131,11 @@
     padding-bottom: calc(var(--space-4) + var(--raised) + var(--app-screen-nav-clearance));
 }
 
+/* The message covers the screen's own content and bars, which stack at --z-content and --z-bar below it; sheets and
+   dialogs stack over the screen itself, so they still cover the message. */
 .status-slot {
     position: absolute;
+    z-index: var(--z-status);
     right: 0;
     bottom: 100%;
     left: 0;

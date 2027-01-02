@@ -146,7 +146,7 @@
 
 .swipeable > .row {
     position: relative;
-    z-index: 1;
+    z-index: var(--z-content);
     touch-action: pan-y;
     transition: padding-right var(--list-row-swipe-duration) ease-out;
 }
@@ -195,7 +195,7 @@
 .actions {
     position: absolute;
     inset: 0 0 0 auto;
-    z-index: 2;
+    z-index: var(--z-content-raised);
     display: flex;
     align-items: stretch;
     justify-content: flex-end;

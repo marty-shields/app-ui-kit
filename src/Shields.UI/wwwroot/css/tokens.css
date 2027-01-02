@@ -195,6 +195,18 @@
     /* SeekBar: the rail's height and the knob's diameter, which grows to 1.5 times on hover, focus and drag. */
     --seek-bar-height: 0.375rem;
     --seek-bar-knob: 0.875rem;
+
+    /* Stacking layers: every z-index in the kit is one of these, named for the band it lifts into, in increasing
+       order. Content (rows, sticky headers) sits above the page; raised content (swipe chips, the pull ring) above
+       that; the bars above all of it; the AppScreen status slot above the bars and below the overlays, so a status
+       message covers the screen but stays under sheets and dialogs; then the sheet and the confirm dialog on top. */
+    --z-content: 1;
+    --z-content-raised: 2;
+    --z-bar: 3;
+    --z-status: 4;
+    --z-sheet: 10;
+    --z-sheet-raised: 11;
+    --z-dialog: 20;
 }
 
 /* Forces a theme on an element and its children. */

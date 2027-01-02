@@ -37,6 +37,8 @@ public class KitTokensTests
         "--sheet-handle-height", "--sheet-tile-min-height", "--sheet-tile-icon-size",
         // Input box.
         "--input-box-padding-inline", "--input-box-padding-inline-compact",
+        // The stacking layer band: every z-index in the kit, named for the band it lifts into.
+        "--z-content", "--z-content-raised", "--z-bar", "--z-status", "--z-sheet", "--z-sheet-raised", "--z-dialog",
     ];
 
     // Calorie Tracker's macro, target band and share bar tokens, and the app's own sheet names (the kit's are allowed above); Workout Log's bar-past, set, calendar and meter

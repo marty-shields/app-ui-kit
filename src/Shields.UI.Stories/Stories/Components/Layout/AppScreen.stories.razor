@@ -173,6 +173,88 @@
         </Template>
     </Story>
 
+    <Story Name="Status over swipeable rows">
+        <Description>
+            <p>The status message covers the screen's content whole: swipeable rows stack a band below the status slot, so their borders, marks and chips never paint over the message. Sheets and dialogs still cover it. Scroll: the list runs under the message.</p>
+        </Description>
+        <Template>
+            <AppScreen Title="Episodes" Subtitle="The Standup with ThePrimeagen">
+                <ChildContent>
+                    @foreach (var (index, episode) in Episodes.Index())
+                    {
+                        @if (index == 0)
+                        {
+                            <ListRow Text="@episode.Text" Detail="@episode.Detail" OnClick="() => { }" SwipeActions="EpisodeActions">
+                                <Trailing><Icon Name="IconName.Check" Tone="IconTone.Success" /></Trailing>
+                            </ListRow>
+                        }
+                        else
+                        {
+                            <ListRow Text="@episode.Text" Detail="@episode.Detail" OnClick="() => { }" SwipeActions="RemoveOnly" Divider="@(index < Episodes.Length - 1)" />
+                        }
+                    }
+                </ChildContent>
+                <Status>
+                    <Snackbar Message="Marked 87 episodes watched" Duration="Timeout.InfiniteTimeSpan" />
+                </Status>
+            </AppScreen>
+        </Template>
+    </Story>
+
+    <Story Name="Status over swipeable rows, light">
+        <Template>
+            <div class="themed" data-theme="light">
+                <AppScreen Title="Episodes" Subtitle="The Standup with ThePrimeagen">
+                    <ChildContent>
+                        @foreach (var (index, episode) in Episodes.Index())
+                        {
+                            @if (index == 0)
+                            {
+                                <ListRow Text="@episode.Text" Detail="@episode.Detail" OnClick="() => { }" SwipeActions="EpisodeActions">
+                                    <Trailing><Icon Name="IconName.Check" Tone="IconTone.Success" /></Trailing>
+                                </ListRow>
+                            }
+                            else
+                            {
+                                <ListRow Text="@episode.Text" Detail="@episode.Detail" OnClick="() => { }" SwipeActions="RemoveOnly" Divider="@(index < Episodes.Length - 1)" />
+                            }
+                        }
+                    </ChildContent>
+                    <Status>
+                        <Snackbar Message="Marked 87 episodes watched" Duration="Timeout.InfiniteTimeSpan" />
+                    </Status>
+                </AppScreen>
+            </div>
+        </Template>
+    </Story>
+
+    <Story Name="Status over swipeable rows, dark">
+        <Template>
+            <div class="themed" data-theme="dark">
+                <AppScreen Title="Episodes" Subtitle="The Standup with ThePrimeagen">
+                    <ChildContent>
+                        @foreach (var (index, episode) in Episodes.Index())
+                        {
+                            @if (index == 0)
+                            {
+                                <ListRow Text="@episode.Text" Detail="@episode.Detail" OnClick="() => { }" SwipeActions="EpisodeActions">
+                                    <Trailing><Icon Name="IconName.Check" Tone="IconTone.Success" /></Trailing>
+                                </ListRow>
+                            }
+                            else
+                            {
+                                <ListRow Text="@episode.Text" Detail="@episode.Detail" OnClick="() => { }" SwipeActions="RemoveOnly" Divider="@(index < Episodes.Length - 1)" />
+                            }
+                        }
+                    </ChildContent>
+                    <Status>
+                        <Snackbar Message="Marked 87 episodes watched" Duration="Timeout.InfiniteTimeSpan" />
+                    </Status>
+                </AppScreen>
+            </div>
+        </Template>
+    </Story>
+
     <Story Name="Long page, light">
         <Template>
             <div class="themed" data-theme="light">
@@ -208,5 +290,37 @@
     [
         new("Today", IconName.Today, "today-link"),
         new("Trends", IconName.BarChart, "trends-link"),
+    ];
+
+    // Long enough that the list runs under the status message, as the episodes screen's does.
+    private static readonly (string Text, string Detail)[] Episodes =
+    [
+        ("Episode 42 · The quiet hour", "Recorded Tue 20 Oct · 58 min"),
+        ("Episode 41 · Static on the dial", "Recorded Fri 16 Oct · 44 min"),
+        ("Episode 40 · Night shift", "Recorded Sun 11 Oct · 51 min"),
+        ("Episode 39 · The long wait", "Recorded Wed 5 Oct · 62 min"),
+        ("Episode 38 · Dead air", "Recorded Sat 28 Sep · 47 min"),
+        ("Episode 37 · Signal lost", "Recorded Tue 24 Sep · 55 min"),
+        ("Episode 36 · Night drive", "Recorded Fri 19 Sep · 49 min"),
+        ("Episode 35 · The last broadcast", "Recorded Sun 14 Sep · 58 min"),
+        ("Episode 34 · Fading fast", "Recorded Wed 9 Sep · 43 min"),
+        ("Episode 33 · The midnight show", "Recorded Sat 5 Sep · 66 min"),
+        ("Episode 32 · Interference", "Recorded Tue 1 Sep · 52 min"),
+        ("Episode 31 · Crossed wires", "Recorded Fri 28 Aug · 45 min"),
+        ("Episode 30 · The final sign-off", "Recorded Sun 24 Aug · 59 min"),
+        ("Episode 29 · Dead air again", "Recorded Wed 20 Aug · 48 min"),
+        ("Episode 28 · The long night", "Recorded Sat 16 Aug · 61 min"),
+    ];
+
+    // A fresh array on every render, as ListRow's own stories do, so the open state compares actions, not instances.
+    private ListRowAction[] EpisodeActions =>
+    [
+        new(IconName.Download, "Download", ListRowActionTone.Primary) { OnClick = EventCallback.Factory.Create(this, () => { }) },
+        new(IconName.Delete, "Remove", ListRowActionTone.Danger) { OnClick = EventCallback.Factory.Create(this, () => { }) },
+    ];
+
+    private ListRowAction[] RemoveOnly =>
+    [
+        new(IconName.Delete, "Remove", ListRowActionTone.Danger) { OnClick = EventCallback.Factory.Create(this, () => { }) },
     ];
 }
